@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_image">Ajouter une image</string>
+    <string name="send_to_stream">Envoyer dans le flux</string>
+    <string name="sent_to_stream">Envoyé dans le flux</string>
+    <string name="crop_title">Recadrez, puis envoyez dans le flux</string>
+    <string name="crop_hint">Glissez pour choisir une partie. Glissez à l\'intérieur pour la déplacer, tirez un coin pour la redimensionner. Sans sélection = image entière.</string>
+    <string name="whole_image">Image entière</string>
+    <string name="skip">Passer</string>
+    <string name="more_waiting">encore %1$d en attente</string>
+    <string name="chaos">Chaos</string>
+    <string name="chaos_help">Grille calme ↔ découpes folles, ordre mélangé, historique aléatoire</string>
+    <string name="older_smaller">Plus ancien = plus petit</string>
+    <string name="older_help">À quelle vitesse les anciennes publications et images rétrécissent en petites tuiles</string>
+    <string name="gap">Espacement</string>
+    <string name="gap_help">Épaisseur des lignes noires</string>
+    <string name="depth">Profondeur</string>
+    <string name="reshuffle">Remélanger</string>
+    <string name="play">Lire</string>
+    <string name="stop">Arrêter</string>
+    <string name="undo">Annuler</string>
+    <string name="save_frame">Enregistrer l\'image</string>
+    <string name="save_sheet">Enregistrer la planche</string>
+    <string name="empty_stream">Vider le flux</string>
+    <string name="empty_confirm">Vider le flux ?</string>
+    <string name="empty_msg">Toutes les images publiées et les images du flux sont retirées de l\'app.</string>
+    <string name="cancel">Annuler</string>
+    <string name="mode_image">Image</string>
+    <string name="mode_screen">Écran</string>
+    <string name="send_telegram">Envoyer vers Telegram</string>
+    <string name="empty_title">Ajoutez une image pour lancer le flux</string>
+    <string name="empty_sub">Choisissez ou partagez une image, recadrez-la, envoyez-la, et l\'app construit la grille.</string>
+    <string name="building">Création des images… %1$d/%2$d</string>
+    <string name="posts_count">%1$d publications dans le flux</string>
+    <string name="saved">Enregistré dans Images</string>
+    <string name="saving_failed">Échec de l\'enregistrement</string>
+    <string name="nothing_yet">Rien à envoyer pour l\'instant</string>
+    <string name="not_an_image">Ce n\'est pas une image</string>
+    <string name="about">Choisissez une image, recadrez-la et envoyez-la dans le flux. Chaque publication devient une nouvelle image où les publications et images précédentes rétrécissent en tuiles plus petites : une grille fractale de l\'historique du flux, qui grandit.</string>
+    <string name="new_in">Nouveautés de la v%1$s</string>
+    <string name="all_notes">Toutes les notes de version (%1$d)</string>
+    <string name="language">Langue</string>
+    <string name="system_language">Langue du téléphone</string>
+    <string name="caption_toggle">Légende « Sent from… » avec version et réglages</string>
+    <string name="close">Fermer</string>
+    <string-array name="notes_0_1">
+        <item>Ajoutez des images avec le sélecteur de photos ou en les partageant depuis n\'importe quelle app (galerie, navigateur, Telegram)</item>
+        <item>Recadrez en glissant, puis envoyez dans le flux ; chaque publication crée une nouvelle image où les anciennes s\'emboîtent en tuiles plus petites</item>
+        <item>Curseurs pour le chaos, plus ancien = plus petit, l\'espacement et la profondeur ; tout le flux se recalcule</item>
+        <item>Bouton Telegram avec un choix : seulement l\'image propre ou tout l\'écran avec l\'interface</item>
+        <item>Lire le flux, remélanger, annuler, enregistrer une image ou une planche des 24 plus récentes dans Images</item>
+        <item>Anglais, français et néerlandais, à changer dans cette fenêtre</item>
+    </string-array>
+</resources>

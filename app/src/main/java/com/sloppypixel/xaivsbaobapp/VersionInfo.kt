@@ -1,0 +1,29 @@
+package com.sloppypixel.xaivsbaobapp
+
+import android.content.Context
+import android.content.res.Configuration
+import java.util.Locale
+
+/** Version notes, newest first. Text lives in the res/values strings.xml files so every language has them. */
+object VersionInfo {
+    data class Note(val version: String, val date: String, val added: Int)
+    val notes = listOf(
+        Note("0.1", "6 Dec 2026", R.array.notes_0_1),
+    )
+    fun current(ctx: Context): String =
+        runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: notes.first().version
+}
+
+/** In-app language: "" = phone language, else en / fr / nl. */
+object Lang {
+    val choices = listOf("" to null, "en" to "English", "fr" to "Français", "nl" to "Nederlands")
+    fun get(ctx: Context): String = ctx.getSharedPreferences("baobapp", Context.MODE_PRIVATE).getString("lang", "") ?: ""
+    fun set(ctx: Context, l: String) { ctx.getSharedPreferences("baobapp", Context.MODE_PRIVATE).edit().putString("lang", l).apply() }
+    fun wrap(base: Context): Context {
+        val l = get(base)
+        if (l.isEmpty()) return base
+        val c = Configuration(base.resources.configuration)
+        c.setLocale(Locale.forLanguageTag(l))
+        return base.createConfigurationContext(c)
+    }
+}

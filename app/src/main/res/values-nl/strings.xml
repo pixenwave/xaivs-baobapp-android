@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_image">Beeld toevoegen</string>
+    <string name="send_to_stream">Naar de stroom</string>
+    <string name="sent_to_stream">Naar de stroom gestuurd</string>
+    <string name="crop_title">Bijsnijden, dan naar de stroom sturen</string>
+    <string name="crop_hint">Sleep om een deel te kiezen. Sleep binnen de selectie om te verschuiven, sleep een hoek om te vergroten. Geen selectie = heel beeld.</string>
+    <string name="whole_image">Heel beeld</string>
+    <string name="skip">Overslaan</string>
+    <string name="more_waiting">nog %1$d wachtend</string>
+    <string name="chaos">Chaos</string>
+    <string name="chaos_help">Rustig raster ↔ wilde splitsingen, gehusselde volgorde, willekeurige geschiedenis</string>
+    <string name="older_smaller">Ouder = kleiner</string>
+    <string name="older_help">Hoe snel oudere posts en frames krimpen tot kleinere tegels</string>
+    <string name="gap">Tussenruimte</string>
+    <string name="gap_help">Breedte van de zwarte lijnen</string>
+    <string name="depth">Diepte</string>
+    <string name="reshuffle">Opnieuw schudden</string>
+    <string name="play">Afspelen</string>
+    <string name="stop">Stop</string>
+    <string name="undo">Laatste weg</string>
+    <string name="save_frame">Frame bewaren</string>
+    <string name="save_sheet">Overzicht bewaren</string>
+    <string name="empty_stream">Stroom leegmaken</string>
+    <string name="empty_confirm">Stroom leegmaken?</string>
+    <string name="empty_msg">Alle geposte beelden en frames worden uit de app verwijderd.</string>
+    <string name="cancel">Annuleren</string>
+    <string name="mode_image">Beeld</string>
+    <string name="mode_screen">Scherm</string>
+    <string name="send_telegram">Naar Telegram sturen</string>
+    <string name="empty_title">Voeg een beeld toe om de stroom te beginnen</string>
+    <string name="empty_sub">Kies of deel een beeld, snijd het bij, stuur het, en de app bouwt het raster.</string>
+    <string name="building">Frames bouwen… %1$d/%2$d</string>
+    <string name="posts_count">%1$d posts in de stroom</string>
+    <string name="saved">Bewaard in Afbeeldingen</string>
+    <string name="saving_failed">Bewaren mislukt</string>
+    <string name="nothing_yet">Nog niets om te sturen</string>
+    <string name="not_an_image">Dat is geen beeld</string>
+    <string name="about">Kies een beeld, snijd het bij en stuur het naar de stroom. Elke post wordt een nieuw frame waarin eerdere posts en frames krimpen tot kleinere tegels: een groeiend, fractaal feed-geschiedenisraster.</string>
+    <string name="new_in">Nieuw in v%1$s</string>
+    <string name="all_notes">Alle versienotities (%1$d)</string>
+    <string name="language">Taal</string>
+    <string name="system_language">Taal van de telefoon</string>
+    <string name="caption_toggle">Bijschrift \"Sent from…\" met versie en instellingen</string>
+    <string name="close">Sluiten</string>
+    <string-array name="notes_0_1">
+        <item>Beelden toevoegen met de fotokiezer of door ze vanuit elke app te delen (galerij, browser, Telegram)</item>
+        <item>Bijsnijden door te slepen, dan naar de stroom; elke post maakt een nieuw frame waarin oudere posts en frames in kleinere tegels nestelen</item>
+        <item>Schuifjes voor chaos, ouder = kleiner, tussenruimte en diepte; de hele stroom wordt opnieuw opgebouwd</item>
+        <item>Telegramknop met schakelaar: alleen het schone beeld of het hele scherm met interface</item>
+        <item>Stroom afspelen, opnieuw schudden, ongedaan maken, een frame of overzicht van de nieuwste 24 in Afbeeldingen bewaren</item>
+        <item>Engels, Frans en Nederlands, te wisselen in dit venster</item>
+    </string-array>
+</resources>

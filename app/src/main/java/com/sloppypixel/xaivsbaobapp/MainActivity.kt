@@ -1,0 +1,373 @@
+package com.sloppypixel.xaivsbaobapp
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Canvas
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
+
+private val Accent = Color(0xFFFAC740)
+private val Panel = Color(0xFF171717)
+private val Dim = Color(0xFF8C8C8C)
+
+class MainActivity : ComponentActivity() {
+    private val incoming = mutableStateListOf<Uri>()
+
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val store = StreamStore(applicationContext)
+        handleShare(intent)
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Color.Black, surface = Panel)) {
+                Surface(color = Color.Black) { App(this, store, incoming) }
+            }
+        }
+    }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleShare(intent) }
+
+    /** "Share → XAIV's BAOBAPP" from the gallery, browser, Telegram… */
+    private fun handleShare(i: Intent?) {
+        when (i?.action) {
+            Intent.ACTION_SEND -> stream(i)?.let { incoming.add(it) }
+            Intent.ACTION_SEND_MULTIPLE -> streams(i).forEach { incoming.add(it) }
+        }
+    }
+    @Suppress("DEPRECATION")
+    private fun stream(i: Intent): Uri? = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableExtra(Intent.EXTRA_STREAM)
+    @Suppress("DEPRECATION")
+    private fun streams(i: Intent): List<Uri> = (if (Build.VERSION.SDK_INT >= 33) i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableArrayListExtra(Intent.EXTRA_STREAM)) ?: emptyList()
+}
+
+fun loadBitmap(ctx: Context, uri: Uri): Bitmap? = runCatching {
+    ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { d, info, _ ->
+        d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        val m = max(info.size.width, info.size.height)
+        if (m > 3000) { val k = 3000f / m; d.setTargetSize((info.size.width * k).toInt(), (info.size.height * k).toInt()) }
+    }
+}.getOrNull()
+
+@Composable
+fun App(activity: MainActivity, store: StreamStore, incoming: MutableList<Uri>) {
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("baobapp", Context.MODE_PRIVATE) }
+    var sendScreen by remember { mutableStateOf(prefs.getBoolean("sendScreen", false)) }
+    var caption by remember { mutableStateOf(prefs.getBoolean("caption", true)) }
+    var showInfo by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf(false) }
+    var pending by remember { mutableStateOf<Bitmap?>(null) }
+    fun toast(id: Int) = Toast.makeText(ctx, id, Toast.LENGTH_SHORT).show()
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(20)) { uris -> incoming.addAll(uris) }
+    // take the next waiting image into the crop screen
+    LaunchedEffect(incoming.size, pending) {
+        if (pending == null && incoming.isNotEmpty()) {
+            val u = incoming.removeAt(0)
+            pending = loadBitmap(ctx, u) ?: run { toast(R.string.not_an_image); null }
+        }
+    }
+    LaunchedEffect(playing) {
+        while (playing && store.count > 1) {
+            val k = store.shownIndex ?: 0
+            store.select(if (k + 1 >= store.count) 0 else k + 1)
+            kotlinx.coroutines.delay(600)
+        }
+    }
+
+    val s = store.settings
+    fun settingsText() = listOf("Chaos ${(s.chaos * 100).toInt()}% · Older = smaller ${(s.falloff * 100).toInt()}% · Gap ${(s.gap * 100).toInt()}% · Depth ${s.depth}",
+        "Frame ${(store.shownIndex ?: 0) + 1} of ${store.count}")
+    fun telegram() {
+        val cap = if (caption) Share.caption(ctx, settingsText()) else null
+        if (sendScreen) {
+            Share.captureScreen(activity) { b -> if (b != null) Share.toTelegram(ctx, b, cap) else toast(R.string.saving_failed) }
+        } else {
+            val k = store.shownIndex ?: run { toast(R.string.nothing_yet); return }
+            val b = store.frameBitmap(k) ?: return
+            Share.toTelegram(ctx, b, cap)
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding()) {
+        // top bar: title, version, Telegram + clean image / whole screen
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.app_name), fontWeight = FontWeight.Black, fontSize = 17.sp, color = Color.White)
+            Spacer(Modifier.width(8.dp))
+            Text("v${VersionInfo.current(ctx)}", fontSize = 12.sp, color = Dim,
+                modifier = Modifier.border(1.dp, Dim, RoundedCornerShape(50)).clickable { showInfo = true }.padding(horizontal = 8.dp, vertical = 2.dp))
+            Spacer(Modifier.weight(1f))
+            Image(painterResource(R.drawable.ic_telegram_send), stringResource(R.string.send_telegram),
+                Modifier.size(36.dp).clickable { telegram() })
+            Spacer(Modifier.width(6.dp))
+            Row(Modifier.background(Panel, RoundedCornerShape(50)).padding(2.dp)) {
+                listOf(false to R.string.mode_image, true to R.string.mode_screen).forEach { (v, label) ->
+                    Text(stringResource(label), fontSize = 12.sp, color = if (sendScreen == v) Color.Black else Color.White,
+                        modifier = Modifier.background(if (sendScreen == v) Accent else Color.Transparent, RoundedCornerShape(50))
+                            .clickable { sendScreen = v; prefs.edit().putBoolean("sendScreen", v).apply() }
+                            .padding(horizontal = 10.dp, vertical = 5.dp))
+                }
+            }
+        }
+
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            // the frame
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp), contentAlignment = Alignment.Center) {
+                val img = store.shown
+                when {
+                    img != null -> Image(img.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                    store.count > 0 -> CircularProgressIndicator(color = Accent)
+                    else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stringResource(R.string.empty_title), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(6.dp))
+                        Text(stringResource(R.string.empty_sub), color = Dim, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 32.dp))
+                    }
+                }
+                if (store.count > 0 && store.ready < store.count)
+                    Text(stringResource(R.string.building, store.ready, store.count), color = Dim, fontSize = 11.sp, modifier = Modifier.align(Alignment.BottomCenter))
+            }
+            // history strip, newest first
+            LazyRow(Modifier.fillMaxWidth().height(84.dp), contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items((store.count - 1 downTo 0).toList()) { k ->
+                    val t = store.thumbs[k]
+                    Box(Modifier.size(76.dp).background(Panel).border(2.dp, if (store.shownIndex == k) Accent else Color.Transparent).clickable { store.select(k) }) {
+                        if (t != null) Image(t.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        Text("${k + 1}", fontSize = 9.sp, color = Color.White, modifier = Modifier.align(Alignment.BottomEnd).background(Color(0x99000000)).padding(2.dp))
+                    }
+                }
+            }
+            // sliders
+            Column(Modifier.padding(16.dp)) {
+                Slide(stringResource(R.string.chaos), stringResource(R.string.chaos_help), s.chaos) { store.update(s.copy(chaos = it)) }
+                Slide(stringResource(R.string.older_smaller), stringResource(R.string.older_help), s.falloff) { store.update(s.copy(falloff = it)) }
+                Slide(stringResource(R.string.gap), stringResource(R.string.gap_help), s.gap) { store.update(s.copy(gap = it)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.depth), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { store.update(s.copy(depth = max(1, s.depth - 1))) }) { Text("−", fontSize = 20.sp) }
+                    Text("${s.depth}", color = Color.White)
+                    TextButton(onClick = { store.update(s.copy(depth = min(7, s.depth + 1))) }) { Text("+", fontSize = 20.sp) }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip(stringResource(R.string.reshuffle), store.count > 1) { store.reshuffle() }
+                    Chip(stringResource(if (playing) R.string.stop else R.string.play), store.count > 1) { playing = !playing }
+                    Chip(stringResource(R.string.undo), store.count > 0) { store.undoLast() }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip(stringResource(R.string.save_frame), store.count > 0) {
+                        val k = store.shownIndex ?: return@Chip
+                        store.frameBitmap(k)?.let { toast(if (Share.toGallery(ctx, it, "Frame ${k + 1} ${System.currentTimeMillis()}.png")) R.string.saved else R.string.saving_failed) }
+                    }
+                    Chip(stringResource(R.string.save_sheet), store.count > 0) {
+                        Baobab.sheet(store.newest(24))?.let { toast(if (Share.toGallery(ctx, it, "Sheet ${System.currentTimeMillis()}.png")) R.string.saved else R.string.saving_failed) }
+                    }
+                    Chip(stringResource(R.string.empty_stream), store.count > 0) { confirmClear = true }
+                }
+                Text(stringResource(R.string.posts_count, store.count), color = Dim, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
+            }
+        }
+        Button(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
+            modifier = Modifier.fillMaxWidth().padding(12.dp).height(52.dp)) {
+            Text("+  " + stringResource(R.string.add_image), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        }
+    }
+
+    pending?.let { img ->
+        CropScreen(img, waiting = incoming.size,
+            onSend = { crop -> store.post(crop); pending = null; toast(R.string.sent_to_stream) },
+            onSkip = { pending = null })
+    }
+    if (showInfo) InfoDialog(caption, { caption = it; prefs.edit().putBoolean("caption", it).apply() },
+        onLanguage = { Lang.set(ctx, it); showInfo = false; activity.recreate() }) { showInfo = false }
+    if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false },
+        title = { Text(stringResource(R.string.empty_confirm)) }, text = { Text(stringResource(R.string.empty_msg)) },
+        confirmButton = { TextButton(onClick = { store.clear(); confirmClear = false }) { Text(stringResource(R.string.empty_stream)) } },
+        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } })
+}
+
+@Composable
+private fun Slide(title: String, help: String, v: Double, set: (Double) -> Unit) {
+    var local by remember(v) { mutableFloatStateOf(v.toFloat()) }
+    Column(Modifier.padding(bottom = 6.dp)) {
+        Row { Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Spacer(Modifier.weight(1f)); Text("${(local * 100).toInt()}", color = Dim) }
+        Slider(value = local, onValueChange = { local = it }, onValueChangeFinished = { set(local.toDouble()) },
+            colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent))
+        Text(help, color = Dim, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun RowScope.Chip(label: String, enabled: Boolean, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)) {
+        Text(label, fontSize = 12.sp, maxLines = 2)
+    }
+}
+
+/** Crop: drag to select, drag inside to move, drag a corner to resize; nothing selected = whole image. */
+@Composable
+fun CropScreen(img: Bitmap, waiting: Int, onSend: (Bitmap) -> Unit, onSkip: () -> Unit) {
+    var crop by remember(img) { mutableStateOf<Rect?>(null) }   // 0…1
+    var box by remember { mutableStateOf(IntSize.Zero) }
+    BackHandler { onSkip() }
+    val iw = img.width.toFloat(); val ih = img.height.toFloat()
+    fun fit(): Rect {
+        if (box.width == 0) return Rect.Zero
+        val k = min(box.width / iw, box.height / ih); val w = iw * k; val h = ih * k
+        return Rect(Offset((box.width - w) / 2, (box.height - h) / 2), Size(w, h))
+    }
+    Column(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().padding(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.crop_title), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Spacer(Modifier.weight(1f))
+            if (waiting > 0) Text(stringResource(R.string.more_waiting, waiting), color = Dim, fontSize = 12.sp)
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp).onSizeChanged { box = it }) {
+            Image(img.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            var mode by remember { mutableIntStateOf(0) }
+            var start by remember { mutableStateOf(Rect.Zero) }
+            var origin by remember { mutableStateOf(Offset.Zero) }
+            Canvas(Modifier.fillMaxSize().pointerInput(img) {
+                detectDragGestures(onDragStart = { p ->
+                    val f = fit(); origin = p
+                    val c = crop
+                    mode = 0
+                    if (c != null) {
+                        val r = Rect(f.left + c.left * f.width, f.top + c.top * f.height, f.left + c.right * f.width, f.top + c.bottom * f.height)
+                        val corners = listOf(r.topLeft, r.topRight, r.bottomLeft, r.bottomRight)
+                        val i = corners.indexOfFirst { hypot(it.x - p.x, it.y - p.y) < 48f }
+                        mode = if (i >= 0) 2 + i else if (r.contains(p)) 1 else 0
+                        start = c
+                    }
+                }, onDragEnd = { crop?.let { if (it.width < 0.02f || it.height < 0.02f) crop = null } }) { change, _ ->
+                    val f = fit()
+                    fun n(p: Offset) = Offset(((p.x - f.left) / f.width).coerceIn(0f, 1f), ((p.y - f.top) / f.height).coerceIn(0f, 1f))
+                    val a = n(origin); val b = n(change.position)
+                    crop = when (mode) {
+                        1 -> { val dx = b.x - a.x; val dy = b.y - a.y
+                            Rect(Offset((start.left + dx).coerceIn(0f, 1 - start.width), (start.top + dy).coerceIn(0f, 1 - start.height)), start.size) }
+                        in 2..5 -> { val fixed = listOf(start.bottomRight, start.bottomLeft, start.topRight, start.topLeft)[mode - 2]
+                            Rect(min(fixed.x, b.x), min(fixed.y, b.y), max(fixed.x, b.x), max(fixed.y, b.y)) }
+                        else -> Rect(min(a.x, b.x), min(a.y, b.y), max(a.x, b.x), max(a.y, b.y))
+                    }
+                }
+            }) {
+                val c = crop ?: return@Canvas
+                val f = fit()
+                val r = Rect(f.left + c.left * f.width, f.top + c.top * f.height, f.left + c.right * f.width, f.top + c.bottom * f.height)
+                clipRect(r.left, r.top, r.right, r.bottom, ClipOp.Difference) { drawRect(Color(0x99000000), f.topLeft, f.size) }
+                drawRect(Accent, r.topLeft, r.size, style = Stroke(4f))
+                listOf(r.topLeft, r.topRight, r.bottomLeft, r.bottomRight).forEach { drawRect(Accent, it - Offset(14f, 14f), Size(28f, 28f)) }
+            }
+        }
+        Text(stringResource(R.string.crop_hint), color = Dim, fontSize = 11.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onSkip) { Text(stringResource(R.string.skip)) }
+            OutlinedButton(onClick = { crop = null }, enabled = crop != null) { Text(stringResource(R.string.whole_image)) }
+            Spacer(Modifier.weight(1f))
+            Button(onClick = {
+                val c = crop
+                val out = if (c == null) img else {
+                    val x = (c.left * iw).toInt().coerceIn(0, img.width - 1); val y = (c.top * ih).toInt().coerceIn(0, img.height - 1)
+                    val w = (c.width * iw).toInt().coerceIn(1, img.width - x); val h = (c.height * ih).toInt().coerceIn(1, img.height - y)
+                    Bitmap.createBitmap(img, x, y, w, h)
+                }
+                onSend(out)
+            }, colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black)) {
+                Text(stringResource(R.string.send_to_stream), fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+/** Version, description, what's new, all version notes, language, caption toggle. */
+@Composable
+fun InfoDialog(caption: Boolean, setCaption: (Boolean) -> Unit, onLanguage: (String) -> Unit, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    var open by remember { mutableStateOf<String?>(null) }
+    AlertDialog(onDismissRequest = onClose, confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
+        title = { Text("${stringResource(R.string.app_name)}  v${VersionInfo.current(ctx)}") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.about), fontSize = 13.sp, color = Dim)
+                Spacer(Modifier.height(12.dp))
+                val newest = VersionInfo.notes.first()
+                Text(stringResource(R.string.new_in, newest.version), fontWeight = FontWeight.Bold)
+                stringArrayResource(newest.added).forEach { Text("• $it", fontSize = 13.sp) }
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.all_notes, VersionInfo.notes.size), fontWeight = FontWeight.Bold)
+                VersionInfo.notes.forEach { n ->
+                    Text("v${n.version} · ${n.date}", color = Accent, modifier = Modifier.clickable { open = if (open == n.version) null else n.version }.padding(vertical = 4.dp))
+                    if (open == n.version) stringArrayResource(n.added).forEach { Text("• $it", fontSize = 12.sp, color = Dim) }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.language), fontWeight = FontWeight.Bold)
+                val cur = Lang.get(ctx)
+                Lang.choices.forEach { (code, name) ->
+                    Row(Modifier.fillMaxWidth().clickable { if (code != cur) onLanguage(code) }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = code == cur, onClick = { if (code != cur) onLanguage(code) })
+                        Text(name ?: stringResource(R.string.system_language))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = caption, onCheckedChange = setCaption)
+                    Text(stringResource(R.string.caption_toggle), fontSize = 13.sp)
+                }
+            }
+        })
+}

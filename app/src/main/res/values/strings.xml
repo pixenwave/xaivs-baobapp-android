@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">XAIV\'s BAOBAPP</string>
+    <string name="add_image">Add image</string>
+    <string name="send_to_stream">Send to stream</string>
+    <string name="sent_to_stream">Sent to the stream</string>
+    <string name="crop_title">Crop, then send to the stream</string>
+    <string name="crop_hint">Drag to select a part. Drag inside to move it, drag a corner to resize. No selection = whole image.</string>
+    <string name="whole_image">Whole image</string>
+    <string name="skip">Skip</string>
+    <string name="more_waiting">%1$d more waiting</string>
+    <string name="chaos">Chaos</string>
+    <string name="chaos_help">Calm grid ↔ wild splits, shuffled order, random history</string>
+    <string name="older_smaller">Older = smaller</string>
+    <string name="older_help">How fast older posts and frames shrink into smaller tiles</string>
+    <string name="gap">Gap</string>
+    <string name="gap_help">Width of the black lines</string>
+    <string name="depth">Depth</string>
+    <string name="reshuffle">Reshuffle</string>
+    <string name="play">Play</string>
+    <string name="stop">Stop</string>
+    <string name="undo">Undo last</string>
+    <string name="save_frame">Save frame</string>
+    <string name="save_sheet">Save sheet</string>
+    <string name="empty_stream">Empty stream</string>
+    <string name="empty_confirm">Empty the stream?</string>
+    <string name="empty_msg">All posted images and frames are removed from the app.</string>
+    <string name="cancel">Cancel</string>
+    <string name="mode_image">Image</string>
+    <string name="mode_screen">Screen</string>
+    <string name="send_telegram">Send to Telegram</string>
+    <string name="empty_title">Add an image to start the stream</string>
+    <string name="empty_sub">Pick or share an image, crop it, send it, and the app builds the grid.</string>
+    <string name="building">Building frames… %1$d/%2$d</string>
+    <string name="posts_count">%1$d posts in the stream</string>
+    <string name="saved">Saved in Pictures</string>
+    <string name="saving_failed">Saving failed</string>
+    <string name="nothing_yet">Nothing to send yet</string>
+    <string name="not_an_image">That is not an image</string>
+    <string name="about">Pick an image, crop it and send it to the stream. Every post becomes a new frame in which earlier posts and earlier frames shrink into smaller tiles: a growing, fractal feed history grid.</string>
+    <string name="new_in">New in v%1$s</string>
+    <string name="all_notes">All version notes (%1$d)</string>
+    <string name="language">Language</string>
+    <string name="system_language">Phone language</string>
+    <string name="caption_toggle">\"Sent from…\" caption with version and settings</string>
+    <string name="close">Close</string>
+    <string-array name="notes_0_1">
+        <item>Add images with the photo picker or by sharing them from any app (gallery, browser, Telegram)</item>
+        <item>Crop by dragging, then send to the stream; every post makes a new frame where older posts and frames nest into smaller tiles</item>
+        <item>Sliders for chaos, older = smaller, gap and depth; the whole stream re-renders</item>
+        <item>Telegram button with a toggle: only the clean image or the whole screen with interface</item>
+        <item>Play the stream, reshuffle, undo, save a frame or a contact sheet of the newest 24 to Pictures</item>
+        <item>English, French and Dutch, switchable in this window</item>
+    </string-array>
+</resources>
