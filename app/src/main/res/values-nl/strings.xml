@@ -104,6 +104,7 @@
     <string name="history_mix">Verleden mengen</string>
     <string name="history_mix_help">Nieuwste eerst op volgorde ↔ oud en nieuw door elkaar</string>
     <string-array name="notes_0_9">
+        <item>Standaard minder donkere scheidingsrijen (dichter bij Xavs sheets)</item>
         <item>Stijlmenu boven de schuifjes: Xav, Rustig, Diep genest, Mozaïek (feed) en Xav, Rustig, Wild, Dicht (beelden); een schuifje verzetten maakt het Eigen. Chaos is nu twee duidelijke schuifjes: Ongelijke vakken en Verleden mengen. Op telefoons openen de schuifjes via de knop Instellingen, dus je hoeft niet meer langs de hele feed te scrollen</item>
     </string-array>
 </resources>

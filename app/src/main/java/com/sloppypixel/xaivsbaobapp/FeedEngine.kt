@@ -25,7 +25,7 @@ data class FeedSettings(
     val zoom: Double = 0.2,
     val gap: Double = 0.4,
     val size: Int = 1080,
-    val divider: Double = 0.3,
+    val divider: Double = 0.1,
 ) {
     val key: String get() = String.format(java.util.Locale.US, "f2-c%d-s%.2f-z%.2f-g%.2f-d%.2f-%d", cols, shots, zoom, gap, divider, size)
     val line: Double get() = gap * 0.014

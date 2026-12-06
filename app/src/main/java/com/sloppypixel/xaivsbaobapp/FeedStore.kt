@@ -24,7 +24,7 @@ class FeedStore(ctx: Context, val stream: StreamStore) {
     var settings by mutableStateOf(FeedSettings(
         cols = prefs.getInt("feedCols", 4), shots = prefs.getFloat("feedShots", 0.5f).toDouble(),
         zoom = prefs.getFloat("feedZoom", 0.2f).toDouble(), gap = prefs.getFloat("feedGap", 0.4f).toDouble(),
-        divider = prefs.getFloat("feedDivider", 0.3f).toDouble())); private set
+        divider = prefs.getFloat("feedDivider", 0.1f).toDouble())); private set
     var items by mutableStateOf<List<FeedItem>>(emptyList()); private set
     val thumbs = mutableStateMapOf<Int, Bitmap>()
     var ready by mutableIntStateOf(0); private set

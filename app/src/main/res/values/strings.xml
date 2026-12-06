@@ -105,6 +105,7 @@
     <string name="history_mix">History mix</string>
     <string name="history_mix_help">Newest first in order ↔ old and new mixed up</string>
     <string-array name="notes_0_9">
+        <item>Fewer dark divider rows by default (closer to Xav's sheets)</item>
         <item>Style menu on top of the sliders: Xav, Calm, Deep nesting, Mosaic (feed) and Xav, Calm, Wild, Dense (images); moving a slider makes it Custom. Chaos is now two clear sliders: Uneven splits and History mix. The sliders open from the Settings button on phones, so you never scroll past the whole feed</item>
     </string-array>
 </resources>

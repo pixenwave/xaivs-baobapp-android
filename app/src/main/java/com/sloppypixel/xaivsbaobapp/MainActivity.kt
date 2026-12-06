@@ -426,7 +426,7 @@ private val FeedPresets = listOf(
     R.string.style_xav to FeedSettings(shots = 0.5, zoom = 0.2, divider = 0.3, gap = 0.4),
     R.string.style_calm to FeedSettings(shots = 0.2, zoom = 0.0, divider = 0.0, gap = 0.4),
     R.string.style_deep to FeedSettings(shots = 1.0, zoom = 0.1, divider = 0.2, gap = 0.3),
-    R.string.style_mosaic to FeedSettings(shots = 0.6, zoom = 0.8, divider = 0.3, gap = 0.2),
+    R.string.style_mosaic to FeedSettings(shots = 0.6, zoom = 0.8, divider = 0.1, gap = 0.2),
 )
 private val FramePresets = listOf(
     R.string.style_xav to BaobabSettings(chaos = 0.3, shuffle = 0.3, falloff = 0.6, gap = 0.4, depth = 4),

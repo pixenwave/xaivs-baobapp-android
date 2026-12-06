@@ -104,6 +104,7 @@
     <string name="history_mix">Mélange du passé</string>
     <string name="history_mix_help">Du plus récent au plus ancien ↔ ancien et récent mélangés</string>
     <string-array name="notes_0_9">
+        <item>Moins de rangées de séparation sombres par défaut (plus proche des planches de Xav)</item>
         <item>Menu Style au-dessus des curseurs : Xav, Calme, Imbrication profonde, Mosaïque (flux) et Xav, Calme, Sauvage, Dense (images) ; bouger un curseur donne Perso. Le chaos devient deux curseurs clairs : Découpes irrégulières et Mélange du passé. Sur téléphone, les curseurs s\'ouvrent avec le bouton Réglages, plus besoin de défiler tout le flux</item>
     </string-array>
 </resources>
