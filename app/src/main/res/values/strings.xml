@@ -81,6 +81,7 @@
         <item>All buttons always stay visible and readable, never squeezed or hidden: they wrap into a fixed bar under the feed; on small landscape screens the sliders move to a Settings window</item>
     </string-array>
     <string-array name="notes_0_6">
+        <item>Auto-rotating: the app turns with the phone in all four directions, also when rotation lock is on</item>
         <item>Autoscaling: the whole interface grows or shrinks with the screen, smaller on a small phone, bigger on a tablet</item>
     </string-array>
 </resources>
