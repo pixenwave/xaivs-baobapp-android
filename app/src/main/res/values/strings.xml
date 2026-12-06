@@ -16,13 +16,13 @@
     <string name="gap">Gap</string>
     <string name="gap_help">Width of the black lines</string>
     <string name="depth">Depth</string>
-    <string name="reshuffle">Reshuffle</string>
+    <string name="reshuffle">Shuffle</string>
     <string name="play">Play</string>
     <string name="stop">Stop</string>
-    <string name="undo">Undo last</string>
-    <string name="save_frame">Save frame</string>
-    <string name="save_sheet">Save sheet</string>
-    <string name="empty_stream">Empty stream</string>
+    <string name="undo">Undo</string>
+    <string name="save_frame">Save</string>
+    <string name="save_sheet">Sheet</string>
+    <string name="empty_stream">Clear</string>
     <string name="empty_confirm">Empty the stream?</string>
     <string name="empty_msg">All posted images and frames are removed from the app.</string>
     <string name="cancel">Cancel</string>
@@ -55,12 +55,12 @@
     <string name="view_feed">Feed</string>
     <string name="view_frames">Frames</string>
     <string name="view_help">Feed: Xav\'s method, a grid that screenshots itself. Frames: one nested frame per image.</string>
-    <string name="columns">Columns</string>
+    <string name="columns">Cols</string>
     <string name="screenshots">Screenshots</string>
     <string name="screenshots_help">How many screenshots of the feed follow each image</string>
     <string name="zoom_out">Zoom out</string>
     <string name="zoom_help">Chance a screenshot is the whole feed zoomed out (the dense mosaics)</string>
-    <string name="save_feed">Save feed screenshot</string>
+    <string name="save_feed">Save</string>
     <string name="save_post">Save post</string>
     <string-array name="notes_0_2">
         <item>Feed view (new default), Xav\'s actual method from his sheets: your images in a 3 or 4 column grid, newest top-left, and after each image the app screenshots blocks of its own feed and posts them back in</item>
@@ -83,5 +83,8 @@
     <string-array name="notes_0_6">
         <item>Auto-rotating: the app turns with the phone in all four directions, also when rotation lock is on</item>
         <item>Autoscaling: the whole interface grows or shrinks with the screen, smaller on a small phone, bigger on a tablet</item>
+    </string-array>
+    <string-array name="notes_0_7">
+        <item>Simpler: short button labels, so all buttons fit on fewer rows and the feed gets more room</item>
     </string-array>
 </resources>

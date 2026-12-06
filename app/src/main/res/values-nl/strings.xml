@@ -15,13 +15,13 @@
     <string name="gap">Tussenruimte</string>
     <string name="gap_help">Breedte van de zwarte lijnen</string>
     <string name="depth">Diepte</string>
-    <string name="reshuffle">Opnieuw schudden</string>
+    <string name="reshuffle">Schudden</string>
     <string name="play">Afspelen</string>
     <string name="stop">Stop</string>
-    <string name="undo">Laatste weg</string>
-    <string name="save_frame">Frame bewaren</string>
-    <string name="save_sheet">Overzicht bewaren</string>
-    <string name="empty_stream">Stroom leegmaken</string>
+    <string name="undo">Terug</string>
+    <string name="save_frame">Bewaren</string>
+    <string name="save_sheet">Overzicht</string>
+    <string name="empty_stream">Wissen</string>
     <string name="empty_confirm">Stroom leegmaken?</string>
     <string name="empty_msg">Alle geposte beelden en frames worden uit de app verwijderd.</string>
     <string name="cancel">Annuleren</string>
@@ -54,12 +54,12 @@
     <string name="view_feed">Feed</string>
     <string name="view_frames">Frames</string>
     <string name="view_help">Feed: Xavs methode, een raster dat zichzelf screenshot. Frames: één genest frame per beeld.</string>
-    <string name="columns">Kolommen</string>
+    <string name="columns">Kol.</string>
     <string name="screenshots">Screenshots</string>
     <string name="screenshots_help">Hoeveel screenshots van de feed na elk beeld komen</string>
     <string name="zoom_out">Uitzoomen</string>
     <string name="zoom_help">Kans dat een screenshot de hele feed uitgezoomd is (de dichte mozaïeken)</string>
-    <string name="save_feed">Feed-screenshot bewaren</string>
+    <string name="save_feed">Bewaren</string>
     <string name="save_post">Bewaren</string>
     <string-array name="notes_0_2">
         <item>Feed-weergave (nieuwe standaard), Xavs echte methode uit zijn sheets: je beelden in een raster van 3 of 4 kolommen, nieuwste linksboven, en na elk beeld screenshot de app blokken van zijn eigen feed en post die terug</item>
@@ -82,5 +82,8 @@
     <string-array name="notes_0_6">
         <item>Automatisch draaien: de app draait mee met de telefoon in alle vier richtingen, ook als draaivergrendeling aan staat</item>
         <item>Automatisch schalen: de hele interface groeit of krimpt mee met het scherm, kleiner op een kleine telefoon, groter op een tablet</item>
+    </string-array>
+    <string-array name="notes_0_7">
+        <item>Eenvoudiger: korte knopnamen, zodat alle knoppen op minder regels passen en de feed meer ruimte krijgt</item>
     </string-array>
 </resources>

@@ -15,13 +15,13 @@
     <string name="gap">Espacement</string>
     <string name="gap_help">Épaisseur des lignes noires</string>
     <string name="depth">Profondeur</string>
-    <string name="reshuffle">Remélanger</string>
+    <string name="reshuffle">Mélanger</string>
     <string name="play">Lire</string>
     <string name="stop">Arrêter</string>
     <string name="undo">Annuler</string>
-    <string name="save_frame">Enregistrer l\'image</string>
-    <string name="save_sheet">Enregistrer la planche</string>
-    <string name="empty_stream">Vider le flux</string>
+    <string name="save_frame">Enregistrer</string>
+    <string name="save_sheet">Planche</string>
+    <string name="empty_stream">Vider</string>
     <string name="empty_confirm">Vider le flux ?</string>
     <string name="empty_msg">Toutes les images publiées et les images du flux sont retirées de l\'app.</string>
     <string name="cancel">Annuler</string>
@@ -54,12 +54,12 @@
     <string name="view_feed">Flux</string>
     <string name="view_frames">Images</string>
     <string name="view_help">Flux : la méthode de Xav, une grille qui se capture elle-même. Images : une image imbriquée par photo.</string>
-    <string name="columns">Colonnes</string>
+    <string name="columns">Col.</string>
     <string name="screenshots">Captures</string>
     <string name="screenshots_help">Combien de captures du flux suivent chaque image</string>
     <string name="zoom_out">Dézoomer</string>
     <string name="zoom_help">Probabilité qu\'une capture montre tout le flux dézoomé (les mosaïques denses)</string>
-    <string name="save_feed">Enregistrer une capture du flux</string>
+    <string name="save_feed">Enregistrer</string>
     <string name="save_post">Enregistrer</string>
     <string-array name="notes_0_2">
         <item>Vue Flux (nouvelle par défaut), la vraie méthode de Xav d\'après ses planches : vos images dans une grille de 3 ou 4 colonnes, la plus récente en haut à gauche, et après chaque image l\'app capture des blocs de son propre flux et les republie</item>
@@ -82,5 +82,8 @@
     <string-array name="notes_0_6">
         <item>Rotation automatique : l\'app tourne avec le téléphone dans les quatre sens, même si la rotation est verrouillée</item>
         <item>Mise à l\'échelle automatique : toute l\'interface s\'agrandit ou rétrécit avec l\'écran, plus petite sur un petit téléphone, plus grande sur une tablette</item>
+    </string-array>
+    <string-array name="notes_0_7">
+        <item>Plus simple : des boutons aux noms courts, qui tiennent sur moins de lignes, pour laisser plus de place au flux</item>
     </string-array>
 </resources>
