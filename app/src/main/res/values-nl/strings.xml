@@ -67,4 +67,9 @@
         <item>Tik op een post om hem groot te zien, naar Telegram te sturen of te bewaren; of bewaar een screenshot van de bovenkant van de feed</item>
         <item>De geneste frames zitten nog onder Frames</item>
     </string-array>
+    <string name="divider_rows">Scheidingsrijen</string>
+    <string name="divider_help">Kans dat een nieuw beeld begint met een hele rij donkere textuur, zoals in Xavs feed</string>
+    <string-array name="notes_0_3">
+        <item>Scheidingsrijen: een hele rij donkere grindtextuur tussen de cycli, zoals in Xavs feedvideo</item>
+    </string-array>
 </resources>

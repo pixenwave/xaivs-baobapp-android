@@ -238,6 +238,7 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
                 }
                 Slide(stringResource(R.string.screenshots), stringResource(R.string.screenshots_help), fs.shots) { feed.update(fs.copy(shots = it)) }
                 Slide(stringResource(R.string.zoom_out), stringResource(R.string.zoom_help), fs.zoom) { feed.update(fs.copy(zoom = it)) }
+                Slide(stringResource(R.string.divider_rows), stringResource(R.string.divider_help), fs.divider) { feed.update(fs.copy(divider = it)) }
                 Slide(stringResource(R.string.gap), stringResource(R.string.gap_help), fs.gap) { feed.update(fs.copy(gap = it)) }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -67,4 +67,9 @@
         <item>Touchez une publication pour l\'agrandir, l\'envoyer sur Telegram ou l\'enregistrer ; ou enregistrez une capture du haut du flux</item>
         <item>Les images imbriquées sont toujours sous Images</item>
     </string-array>
+    <string name="divider_rows">Rangées de séparation</string>
+    <string name="divider_help">Probabilité qu\'une nouvelle image commence par une rangée entière de texture sombre, comme dans le flux de Xav</string>
+    <string-array name="notes_0_3">
+        <item>Rangées de séparation : une rangée entière de texture de gravier sombre entre les cycles, comme dans la vidéo du flux de Xav</item>
+    </string-array>
 </resources>

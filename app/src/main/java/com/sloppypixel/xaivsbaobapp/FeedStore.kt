@@ -23,7 +23,8 @@ class FeedStore(ctx: Context, val stream: StreamStore) {
 
     var settings by mutableStateOf(FeedSettings(
         cols = prefs.getInt("feedCols", 4), shots = prefs.getFloat("feedShots", 0.5f).toDouble(),
-        zoom = prefs.getFloat("feedZoom", 0.2f).toDouble(), gap = prefs.getFloat("feedGap", 0.4f).toDouble())); private set
+        zoom = prefs.getFloat("feedZoom", 0.2f).toDouble(), gap = prefs.getFloat("feedGap", 0.4f).toDouble(),
+        divider = prefs.getFloat("feedDivider", 0.3f).toDouble())); private set
     var items by mutableStateOf<List<FeedItem>>(emptyList()); private set
     val thumbs = mutableStateMapOf<Int, Bitmap>()
     var ready by mutableIntStateOf(0); private set
@@ -37,7 +38,7 @@ class FeedStore(ctx: Context, val stream: StreamStore) {
         if (s == settings) return
         settings = s
         prefs.edit().putInt("feedCols", s.cols).putFloat("feedShots", s.shots.toFloat())
-            .putFloat("feedZoom", s.zoom.toFloat()).putFloat("feedGap", s.gap.toFloat()).apply()
+            .putFloat("feedZoom", s.zoom.toFloat()).putFloat("feedGap", s.gap.toFloat()).putFloat("feedDivider", s.divider.toFloat()).apply()
         rebuild()
     }
 
@@ -45,6 +46,7 @@ class FeedStore(ctx: Context, val stream: StreamStore) {
         val name = when (val x = it[j]) {
             is FeedItem.Post -> "$j-p-${ps[x.i].id}"
             is FeedItem.Shot -> "$j-s${x.k}-${Math.floorMod(ps[x.post].seed, 1_000_000_007L)}-${ps[x.post].id}"
+            is FeedItem.Divider -> "divider.jpg"
         }
         return File(File(root, s.key), name)
     }
@@ -65,6 +67,7 @@ class FeedStore(ctx: Context, val stream: StreamStore) {
                 var img: Bitmap? = if (f.exists()) StreamStore.decode(f, s.size) else null
                 if (img == null) {
                     img = when (val x = it[j]) {
+                        is FeedItem.Divider -> Feed.gravel(s.size, 0xBA0BABL)
                         is FeedItem.Post -> StreamStore.decode(File(stream.postsDir, ps[x.i].id), 2000)?.let { b -> Feed.square(b, s.size) }
                         is FeedItem.Shot -> Feed.renderShot(x.shot, s, j) { p, px ->
                             val idx = j - 1 - p

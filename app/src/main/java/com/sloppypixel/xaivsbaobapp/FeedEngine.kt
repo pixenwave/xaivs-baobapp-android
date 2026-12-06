@@ -25,8 +25,9 @@ data class FeedSettings(
     val zoom: Double = 0.2,
     val gap: Double = 0.4,
     val size: Int = 1080,
+    val divider: Double = 0.3,
 ) {
-    val key: String get() = String.format(java.util.Locale.US, "f1-c%d-s%.2f-z%.2f-g%.2f-%d", cols, shots, zoom, gap, size)
+    val key: String get() = String.format(java.util.Locale.US, "f2-c%d-s%.2f-z%.2f-g%.2f-d%.2f-%d", cols, shots, zoom, gap, divider, size)
     val line: Double get() = gap * 0.014
 }
 
@@ -35,14 +36,17 @@ data class FeedShot(val viewCols: Int, val block: Int, val col0: Int, val row0: 
 sealed class FeedItem {
     data class Post(val i: Int) : FeedItem()
     data class Shot(val post: Int, val k: Int, val shot: FeedShot) : FeedItem()
+    /** A full row of the same dark texture between cycles (seen in Xav's feed video). */
+    data class Divider(val post: Int, val k: Int) : FeedItem()
 }
 
 object Feed {
     fun items(seeds: List<Long>, s: FeedSettings): List<FeedItem> {
         val out = mutableListOf<FeedItem>()
         seeds.forEachIndexed { i, seed ->
-            out.add(FeedItem.Post(i))
             val r = BaobabRng(seed xor 0x5EEDF00DL)
+            if (i > 0 && r.d() < s.divider) for (k in 0 until s.cols) out.add(FeedItem.Divider(i, k))
+            out.add(FeedItem.Post(i))
             if (out.size < 3) return@forEachIndexed
             val n = (s.shots * 4 * (0.4 + 1.2 * r.d())).roundToInt()
             for (k in 0 until n) {
@@ -80,6 +84,22 @@ object Feed {
             if (r.right <= 0 || r.left >= S || r.bottom <= 0 || r.top >= S) continue
             val im = img(p, px) ?: continue
             drawFill(c, im, r)
+        }
+        return out
+    }
+
+    /** Dark gravel texture for divider rows. */
+    fun gravel(size: Int, seed: Long): Bitmap {
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out); c.drawColor(Color.rgb(15, 15, 15))
+        val r = BaobabRng(seed); val S = size.toDouble(); val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        repeat(2600) {
+            val d = S * (0.012 + 0.05 * r.d() * r.d())
+            val x = r.d() * S; val y = r.d() * S; val g = 0.08 + 0.3 * r.d() * r.d()
+            val v = (g * 255).toInt(); p.color = Color.rgb(v, v, v)
+            c.drawOval(RectF((x - d / 2).toFloat(), (y - d / 2).toFloat(), (x - d / 2 + d * (0.7 + 0.6 * r.d())).toFloat(), (y + d / 2).toFloat()), p)
+            val h = (min(1.0, g + 0.25) * 255).toInt(); p.color = Color.argb(128, h, h, h)
+            c.drawOval(RectF((x - d / 4).toFloat(), (y - d / 8 - d * 0.2).toFloat(), (x - d / 4 + d * 0.3).toFloat(), (y - d / 8).toFloat()), p)
         }
         return out
     }

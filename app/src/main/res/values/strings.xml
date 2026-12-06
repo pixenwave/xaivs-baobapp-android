@@ -68,4 +68,9 @@
         <item>Tap a post to see it big, send it to Telegram or save it; or save a screenshot of the top of the feed</item>
         <item>The nested frames are still there under Frames</item>
     </string-array>
+    <string name="divider_rows">Divider rows</string>
+    <string name="divider_help">Chance a new image starts with a full row of dark texture, like Xav\'s feed</string>
+    <string-array name="notes_0_3">
+        <item>Divider rows: a full row of dark gravel texture between cycles, as in Xav\'s feed video</item>
+    </string-array>
 </resources>
