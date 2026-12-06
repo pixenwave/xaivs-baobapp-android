@@ -86,4 +86,7 @@
     <string-array name="notes_0_7">
         <item>Eenvoudiger: korte knopnamen, zodat alle knoppen op minder regels passen en de feed meer ruimte krijgt</item>
     </string-array>
+    <string-array name="notes_0_8">
+        <item>Knijpen om te zoomen: in het bijsnijscherm zoomen en verschuiven twee vingers de foto, één vinger tekent het kader; grote feed-posts en frames zoomen ook (dubbeltik zet terug)</item>
+    </string-array>
 </resources>

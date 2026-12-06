@@ -8,6 +8,7 @@ import java.util.Locale
 object VersionInfo {
     data class Note(val version: String, val date: String, val added: Int)
     val notes = listOf(
+        Note("0.8", "6 Dec 2026", R.array.notes_0_8),
         Note("0.7", "6 Dec 2026", R.array.notes_0_7),
         Note("0.6", "6 Dec 2026", R.array.notes_0_6),
         Note("0.5", "6 Dec 2026", R.array.notes_0_5),

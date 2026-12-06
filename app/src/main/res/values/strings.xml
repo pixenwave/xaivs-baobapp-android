@@ -87,4 +87,7 @@
     <string-array name="notes_0_7">
         <item>Simpler: short button labels, so all buttons fit on fewer rows and the feed gets more room</item>
     </string-array>
+    <string-array name="notes_0_8">
+        <item>Pinch to zoom: in the crop screen two fingers zoom and move the picture, one finger still draws the crop; big feed posts and frames zoom too (double tap resets)</item>
+    </string-array>
 </resources>

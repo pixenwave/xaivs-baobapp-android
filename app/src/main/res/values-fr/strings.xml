@@ -86,4 +86,7 @@
     <string-array name="notes_0_7">
         <item>Plus simple : des boutons aux noms courts, qui tiennent sur moins de lignes, pour laisser plus de place au flux</item>
     </string-array>
+    <string-array name="notes_0_8">
+        <item>Pincer pour zoomer : dans l\'écran de recadrage, deux doigts zooment et déplacent l\'image, un doigt trace le cadre ; les grandes images du flux zooment aussi (double appui pour revenir)</item>
+    </string-array>
 </resources>

@@ -20,6 +20,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyRow
@@ -43,6 +55,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -93,6 +106,31 @@ class MainActivity : ComponentActivity() {
     private fun stream(i: Intent): Uri? = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableExtra(Intent.EXTRA_STREAM)
     @Suppress("DEPRECATION")
     private fun streams(i: Intent): List<Uri> = (if (Build.VERSION.SDK_INT >= 33) i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableArrayListExtra(Intent.EXTRA_STREAM)) ?: emptyList()
+}
+
+/** Pinch to zoom on a big picture: two fingers zoom and move it, a double tap resets. */
+@Composable
+fun Modifier.pinchZoom(key: Any?, onTap: (() -> Unit)? = null): Modifier {
+    var z by remember(key) { mutableFloatStateOf(1f) }
+    var p by remember(key) { mutableStateOf(Offset.Zero) }
+    return this.clipToBounds()
+        .pointerInput(key) { detectTapGestures(onTap = { onTap?.invoke() }, onDoubleTap = { z = 1f; p = Offset.Zero }) }
+        .pointerInput(key) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                do {
+                    val ev = awaitPointerEvent()
+                    if (ev.changes.count { it.pressed } >= 2 || z > 1f) {
+                        val nz = (z * ev.calculateZoom()).coerceIn(1f, 8f)
+                        val np = if (nz == 1f) Offset.Zero else p + ev.calculatePan()
+                        val mx = size.width * (nz - 1) / 2; val my = size.height * (nz - 1) / 2
+                        z = nz; p = Offset(np.x.coerceIn(-mx, mx), np.y.coerceIn(-my, my))
+                        ev.changes.forEach { if (it.positionChanged()) it.consume() }
+                    }
+                } while (ev.changes.any { it.pressed })
+            }
+        }
+        .graphicsLayer { scaleX = z; scaleY = z; translationX = p.x; translationY = p.y }
 }
 
 /** Autoscaling: the whole interface grows or shrinks with the screen, measured against a normal phone
@@ -222,7 +260,7 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
             Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp), contentAlignment = Alignment.Center) {
                 val img = store.shown
                 when {
-                    img != null -> Image(img.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                    img != null -> Image(img.asImageBitmap(), null, Modifier.fillMaxSize().pinchZoom(store.shownIndex), contentScale = ContentScale.Fit)
                     store.count > 0 -> CircularProgressIndicator(color = Accent)
                     else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.empty_title), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -327,7 +365,7 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
     // a feed post, big; tap to close, the Telegram button sends it
     if (feedMode && feed.selected != null) {
         Box(Modifier.fillMaxSize().background(Color(0xEE000000)).clickable { feed.select(null) }, contentAlignment = Alignment.Center) {
-            feed.shown?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 96.dp), contentScale = ContentScale.Fit) }
+            feed.shown?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 96.dp).pinchZoom(feed.selected) { feed.select(null) }, contentScale = ContentScale.Fit) }
                 ?: CircularProgressIndicator(color = Accent)
             Row(Modifier.align(Alignment.BottomCenter).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Image(painterResource(R.drawable.ic_telegram_send), stringResource(R.string.send_telegram), Modifier.size(48.dp).clickable { telegram() })
@@ -394,19 +432,37 @@ fun CropScreen(img: Bitmap, waiting: Int, onSend: (Bitmap) -> Unit, onSkip: () -
     var box by remember { mutableStateOf(IntSize.Zero) }
     BackHandler { onSkip() }
     val iw = img.width.toFloat(); val ih = img.height.toFloat()
-    fun fit(): Rect {
+    // pinch to zoom: two fingers zoom and move the picture, one finger draws the crop
+    var zoom by remember(img) { mutableFloatStateOf(1f) }
+    var pan by remember(img) { mutableStateOf(Offset.Zero) }
+    fun base(): Rect {
         if (box.width == 0) return Rect.Zero
         val k = min(box.width / iw, box.height / ih); val w = iw * k; val h = ih * k
         return Rect(Offset((box.width - w) / 2, (box.height - h) / 2), Size(w, h))
     }
+    fun fit(): Rect {
+        val b = base(); if (b.width == 0f) return b
+        val w = b.width * zoom; val h = b.height * zoom
+        return Rect(b.center + pan - Offset(w / 2, h / 2), Size(w, h))
+    }
+    fun pinch(centroid: Offset, k: Float, d: Offset) {
+        val b = base(); val nz = (zoom * k).coerceIn(1f, 8f); val r = nz / zoom
+        var p = (pan - (centroid - b.center)) * r + (centroid - b.center) + d
+        val mx = (b.width * nz - b.width) / 2; val my = (b.height * nz - b.height) / 2
+        p = Offset(p.x.coerceIn(-mx, mx), p.y.coerceIn(-my, my))
+        zoom = nz; pan = p
+    }
     val cropArea: @Composable (Modifier) -> Unit = { m ->
         Box(m.onSizeChanged { box = it }) {
-            Image(img.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            val bmp = remember(img) { img.asImageBitmap() }
+            Canvas(Modifier.fillMaxSize().clipToBounds()) {
+                val f = fit()
+                drawImage(bmp, dstOffset = IntOffset(f.left.roundToInt(), f.top.roundToInt()), dstSize = IntSize(f.width.roundToInt(), f.height.roundToInt()))
+            }
             var mode by remember { mutableIntStateOf(0) }
             var start by remember { mutableStateOf(Rect.Zero) }
             var origin by remember { mutableStateOf(Offset.Zero) }
-            Canvas(Modifier.fillMaxSize().pointerInput(img) {
-                detectDragGestures(onDragStart = { p ->
+            val onStart: (Offset) -> Unit = { p ->
                     val f = fit(); origin = p
                     val c = crop
                     mode = 0
@@ -417,10 +473,12 @@ fun CropScreen(img: Bitmap, waiting: Int, onSend: (Bitmap) -> Unit, onSkip: () -
                         mode = if (i >= 0) 2 + i else if (r.contains(p)) 1 else 0
                         start = c
                     }
-                }, onDragEnd = { crop?.let { if (it.width < 0.02f || it.height < 0.02f) crop = null } }) { change, _ ->
+            }
+            val onEnd: () -> Unit = { crop?.let { if (it.width < 0.02f || it.height < 0.02f) crop = null } }
+            val onDrag: (Offset) -> Unit = { pos ->
                     val f = fit()
                     fun n(p: Offset) = Offset(((p.x - f.left) / f.width).coerceIn(0f, 1f), ((p.y - f.top) / f.height).coerceIn(0f, 1f))
-                    val a = n(origin); val b = n(change.position)
+                    val a = n(origin); val b = n(pos)
                     crop = when (mode) {
                         1 -> { val dx = b.x - a.x; val dy = b.y - a.y
                             Rect(Offset((start.left + dx).coerceIn(0f, 1 - start.width), (start.top + dy).coerceIn(0f, 1 - start.height)), start.size) }
@@ -428,6 +486,25 @@ fun CropScreen(img: Bitmap, waiting: Int, onSend: (Bitmap) -> Unit, onSkip: () -
                             Rect(min(fixed.x, b.x), min(fixed.y, b.y), max(fixed.x, b.x), max(fixed.y, b.y)) }
                         else -> Rect(min(a.x, b.x), min(a.y, b.y), max(a.x, b.x), max(a.y, b.y))
                     }
+            }
+            Canvas(Modifier.fillMaxSize().clipToBounds().pointerInput(img) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    val before = crop
+                    var multi = false; var moved = false
+                    onStart(down.position)
+                    do {
+                        val ev = awaitPointerEvent()
+                        if (ev.changes.count { it.pressed } >= 2) {
+                            if (!multi) { multi = true; crop = before }
+                            pinch(ev.calculateCentroid(), ev.calculateZoom(), ev.calculatePan())
+                            ev.changes.forEach { it.consume() }
+                        } else if (!multi) {
+                            val ch = ev.changes.first()
+                            if (ch.pressed && (moved || (ch.position - down.position).getDistance() > viewConfiguration.touchSlop)) { moved = true; onDrag(ch.position); ch.consume() }
+                        }
+                    } while (ev.changes.any { it.pressed })
+                    if (!multi && moved) onEnd()
                 }
             }) {
                 val c = crop ?: return@Canvas
