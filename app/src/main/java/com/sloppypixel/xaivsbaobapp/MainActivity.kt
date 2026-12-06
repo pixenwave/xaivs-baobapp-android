@@ -21,6 +21,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -99,6 +100,7 @@ fun loadBitmap(ctx: Context, uri: Uri): Bitmap? = runCatching {
     }
 }.getOrNull()
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: MutableList<Uri>) {
     val ctx = LocalContext.current
@@ -106,6 +108,7 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
     var sendScreen by remember { mutableStateOf(prefs.getBoolean("sendScreen", false)) }
     var caption by remember { mutableStateOf(prefs.getBoolean("caption", true)) }
     var showInfo by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
     var feedMode by remember { mutableStateOf(prefs.getString("viewMode", "feed") == "feed") }
     var confirmClear by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(false) }
@@ -148,11 +151,12 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
     // sizes come from the real window (rotation, split screen, foldables), not from the configuration
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val wide = maxWidth > maxHeight || maxWidth >= 840.dp
-    val sideWidth = if (maxWidth >= 1000.dp) 380.dp else 320.dp
+    val sideWidth = if (maxWidth >= 1000.dp) 400.dp else 344.dp   // wide enough that the buttons need few rows
     val compact = maxWidth < 380.dp
+    val short = maxHeight < 480.dp
     Column(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().displayCutoutPadding()) {
         // top bar: title, version, Telegram + clean image / whole screen
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = if (short) 2.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.app_name), fontWeight = FontWeight.Black, fontSize = if (compact) 14.sp else 17.sp, color = Color.White,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
@@ -228,76 +232,57 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
         }
         val controls: @Composable () -> Unit = {
             Column(Modifier.padding(16.dp)) {
-                Row(Modifier.background(Panel, RoundedCornerShape(50)).padding(2.dp)) {
-                    listOf(true to R.string.view_feed, false to R.string.view_frames).forEach { (v, label) ->
-                        Text(stringResource(label), fontSize = 13.sp, color = if (feedMode == v) Color.Black else Color.White,
-                            modifier = Modifier.background(if (feedMode == v) Accent else Color.Transparent, RoundedCornerShape(50))
-                                .clickable { feedMode = v; prefs.edit().putString("viewMode", if (v) "feed" else "frames").apply() }
-                                .padding(horizontal = 14.dp, vertical = 6.dp))
-                    }
-                }
-                Text(stringResource(R.string.view_help), color = Dim, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
+                Text(stringResource(R.string.view_help), color = Dim, fontSize = 11.sp, modifier = Modifier.padding(bottom = 10.dp))
               if (feedMode) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.columns), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                    Spacer(Modifier.weight(1f))
-                    listOf(3, 4).forEach { n ->
-                        TextButton(onClick = { feed.update(fs.copy(cols = n)) }) { Text("$n", fontSize = 18.sp, color = if (fs.cols == n) Accent else Dim) }
-                    }
-                }
                 Slide(stringResource(R.string.screenshots), stringResource(R.string.screenshots_help), fs.shots) { feed.update(fs.copy(shots = it)) }
                 Slide(stringResource(R.string.zoom_out), stringResource(R.string.zoom_help), fs.zoom) { feed.update(fs.copy(zoom = it)) }
                 Slide(stringResource(R.string.divider_rows), stringResource(R.string.divider_help), fs.divider) { feed.update(fs.copy(divider = it)) }
                 Slide(stringResource(R.string.gap), stringResource(R.string.gap_help), fs.gap) { feed.update(fs.copy(gap = it)) }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(stringResource(R.string.reshuffle), store.count > 1) { store.reshuffle() }
-                    Chip(stringResource(R.string.undo), store.count > 0) { store.undoLast() }
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(stringResource(R.string.save_feed), store.count > 0) {
-                        feed.sheet()?.let { toast(if (Share.toGallery(ctx, it, "Feed ${System.currentTimeMillis()}.png")) R.string.saved else R.string.saving_failed) }
-                    }
-                    Chip(stringResource(R.string.empty_stream), store.count > 0) { confirmClear = true }
-                }
                 Text(stringResource(R.string.posts_count, feed.count), color = Dim, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
               } else {
                 Slide(stringResource(R.string.chaos), stringResource(R.string.chaos_help), s.chaos) { store.update(s.copy(chaos = it)) }
                 Slide(stringResource(R.string.older_smaller), stringResource(R.string.older_help), s.falloff) { store.update(s.copy(falloff = it)) }
                 Slide(stringResource(R.string.gap), stringResource(R.string.gap_help), s.gap) { store.update(s.copy(gap = it)) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.depth), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                    Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { store.update(s.copy(depth = max(1, s.depth - 1))) }) { Text("−", fontSize = 20.sp) }
-                    Text("${s.depth}", color = Color.White)
-                    TextButton(onClick = { store.update(s.copy(depth = min(7, s.depth + 1))) }) { Text("+", fontSize = 20.sp) }
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(stringResource(R.string.reshuffle), store.count > 1) { store.reshuffle() }
-                    Chip(stringResource(if (playing) R.string.stop else R.string.play), store.count > 1) { playing = !playing }
-                    Chip(stringResource(R.string.undo), store.count > 0) { store.undoLast() }
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(stringResource(R.string.save_frame), store.count > 0) {
-                        val k = store.shownIndex ?: return@Chip
-                        store.frameBitmap(k)?.let { toast(if (Share.toGallery(ctx, it, "Frame ${k + 1} ${System.currentTimeMillis()}.png")) R.string.saved else R.string.saving_failed) }
-                    }
-                    Chip(stringResource(R.string.save_sheet), store.count > 0) {
-                        Baobab.sheet(store.newest(24))?.let { toast(if (Share.toGallery(ctx, it, "Sheet ${System.currentTimeMillis()}.png")) R.string.saved else R.string.saving_failed) }
-                    }
-                    Chip(stringResource(R.string.empty_stream), store.count > 0) { confirmClear = true }
-                }
                 Text(stringResource(R.string.posts_count, store.count), color = Dim, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
               }
             }
         }
+        // every button lives here, always on screen: it wraps onto more rows instead of squeezing or scrolling away
         val addButton: @Composable () -> Unit = {
+        FlowRow(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(if (short) 4.dp else 6.dp), verticalArrangement = Arrangement.spacedBy(if (short) 4.dp else 6.dp)) {
+            Toggle(listOf(stringResource(R.string.view_feed) to feedMode, stringResource(R.string.view_frames) to !feedMode), small = short) { i ->
+                feedMode = i == 0; prefs.edit().putString("viewMode", if (i == 0) "feed" else "frames").apply()
+            }
+            // a low landscape screen has no room for the sliders next to the buttons: they open in a window instead
+            if (wide && short) Act(stringResource(R.string.settings), true, small = short) { showSettings = true }
+            if (feedMode) {
+                Toggle(listOf("3" to (fs.cols == 3), "4" to (fs.cols == 4)), label = stringResource(R.string.columns), small = short) { i -> feed.update(fs.copy(cols = 3 + i)) }
+                Act(stringResource(R.string.reshuffle), store.count > 1, small = short) { store.reshuffle() }
+                Act(stringResource(R.string.undo), store.count > 0, small = short) { store.undoLast() }
+                Act(stringResource(R.string.save_feed), store.count > 0, small = short) {
+                    feed.sheet()?.let { toast(if (Share.toGallery(ctx, it, "Feed ${System.currentTimeMillis()}.png")) R.string.saved else R.string.saving_failed) }
+                }
+                Act(stringResource(R.string.empty_stream), store.count > 0, small = short) { confirmClear = true }
+            } else {
+                Toggle(listOf("−" to false, "${s.depth}" to true, "+" to false), label = stringResource(R.string.depth), small = short) { i ->
+                    if (i == 0) store.update(s.copy(depth = max(1, s.depth - 1))) else if (i == 2) store.update(s.copy(depth = min(7, s.depth + 1)))
+                }
+                Act(stringResource(R.string.reshuffle), store.count > 1, small = short) { store.reshuffle() }
+                Act(stringResource(if (playing) R.string.stop else R.string.play), store.count > 1, small = short) { playing = !playing }
+                Act(stringResource(R.string.undo), store.count > 0, small = short) { store.undoLast() }
+                Act(stringResource(R.string.save_frame), store.count > 0, small = short) {
+                    val k = store.shownIndex ?: return@Act
+                    store.frameBitmap(k)?.let { toast(if (Share.toGallery(ctx, it, "Frame ${k + 1} ${System.currentTimeMillis()}.png")) R.string.saved else R.string.saving_failed) }
+                }
+                Act(stringResource(R.string.save_sheet), store.count > 0, small = short) {
+                    Baobab.sheet(store.newest(24))?.let { toast(if (Share.toGallery(ctx, it, "Sheet ${System.currentTimeMillis()}.png")) R.string.saved else R.string.saving_failed) }
+                }
+                Act(stringResource(R.string.empty_stream), store.count > 0, small = short) { confirmClear = true }
+            }
+        }
         Button(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
-            modifier = Modifier.fillMaxWidth().padding(12.dp).height(52.dp)) {
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = if (short) 6.dp else 12.dp).heightIn(min = if (short) 42.dp else 48.dp)) {
             Text("+  " + stringResource(R.string.add_image), fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
         }
@@ -306,7 +291,8 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 8.dp)) { stageContent() }
                 Column(Modifier.width(sideWidth).fillMaxHeight().background(Panel)) {
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { controls() }
+                    if (short) Spacer(Modifier.weight(1f))
+                    else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { controls() }
                     addButton()
                 }
             }
@@ -317,6 +303,9 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
             }
             addButton()
         }
+        if (showSettings) AlertDialog(onDismissRequest = { showSettings = false },
+            confirmButton = { TextButton(onClick = { showSettings = false }) { Text(stringResource(R.string.close)) } },
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { controls() } })
     }
 
     }
@@ -359,10 +348,27 @@ private fun Slide(title: String, help: String, v: Double, set: (Double) -> Unit)
     }
 }
 
+/** A button at its natural width: the text is never cut or squeezed. */
 @Composable
-private fun RowScope.Chip(label: String, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)) {
-        Text(label, fontSize = 12.sp, maxLines = 2)
+private fun Act(label: String, enabled: Boolean, small: Boolean = false, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, enabled = enabled, contentPadding = PaddingValues(horizontal = if (small) 10.dp else 12.dp, vertical = 4.dp),
+        modifier = Modifier.heightIn(min = if (small) 36.dp else 40.dp)) {
+        Text(label, fontSize = if (small) 12.sp else 13.sp, maxLines = 1, softWrap = false)
+    }
+}
+
+/** A small segmented choice (optionally with a label in front); every segment is a real tap target. */
+@Composable
+private fun Toggle(items: List<Pair<String, Boolean>>, label: String? = null, small: Boolean = false, onPick: (Int) -> Unit) {
+    Row(Modifier.heightIn(min = if (small) 36.dp else 40.dp).background(Panel, RoundedCornerShape(50)).border(1.dp, Color(0xFF3A3A3A), RoundedCornerShape(50)).padding(3.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        if (label != null) Text(label, fontSize = 12.sp, color = Dim, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 8.dp))
+        items.forEachIndexed { i, (t, on) ->
+            Box(Modifier.defaultMinSize(minWidth = if (small) 36.dp else 40.dp, minHeight = if (small) 30.dp else 34.dp).background(if (on) Accent else Color.Transparent, RoundedCornerShape(50))
+                .clickable { onPick(i) }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                Text(t, fontSize = 13.sp, color = if (on) Color.Black else Color.White, maxLines = 1, softWrap = false)
+            }
+        }
     }
 }
 
@@ -425,8 +431,6 @@ fun CropScreen(img: Bitmap, waiting: Int, onSend: (Bitmap) -> Unit, onSkip: () -
         }
     }
     val controls: @Composable ColumnScope.(Boolean) -> Unit = { stacked ->
-            Text(stringResource(R.string.crop_hint), color = Dim, fontSize = 11.sp)
-            Spacer(Modifier.height(8.dp))
             val sendButton: @Composable (Modifier) -> Unit = { m ->
                 Button(modifier = m, onClick = {
                     val c = crop
@@ -453,6 +457,8 @@ fun CropScreen(img: Bitmap, waiting: Int, onSend: (Bitmap) -> Unit, onSkip: () -
                 Spacer(Modifier.weight(1f))
                 sendButton(Modifier)
             }
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.crop_hint), color = Dim, fontSize = 11.sp)
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val land = maxWidth > maxHeight

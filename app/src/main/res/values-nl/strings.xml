@@ -75,4 +75,8 @@
     <string-array name="notes_0_4">
         <item>Ziet er goed uit op elk scherm: telefoon en tablet, staand en liggend (feed en instellingen naast elkaar als er ruimte is), ook het bijsnijscherm; de bovenkant van de feed staat er meteen</item>
     </string-array>
+    <string name="settings">Instellingen</string>
+    <string-array name="notes_0_5">
+        <item>Alle knoppen blijven altijd zichtbaar en leesbaar, nooit platgedrukt of verborgen: ze lopen door in een vaste balk onder de feed; op kleine schermen in landschap staan de schuifjes in een venster Instellingen</item>
+    </string-array>
 </resources>

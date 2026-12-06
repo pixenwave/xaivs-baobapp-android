@@ -76,4 +76,8 @@
     <string-array name="notes_0_4">
         <item>Looks right on every screen: phone and tablet, portrait and landscape (feed and controls side by side when there is room), also the crop screen; the top of the feed appears at once</item>
     </string-array>
+    <string name="settings">Settings</string>
+    <string-array name="notes_0_5">
+        <item>All buttons always stay visible and readable, never squeezed or hidden: they wrap into a fixed bar under the feed; on small landscape screens the sliders move to a Settings window</item>
+    </string-array>
 </resources>
