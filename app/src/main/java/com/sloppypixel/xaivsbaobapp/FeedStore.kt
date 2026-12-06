@@ -60,6 +60,14 @@ class FeedStore(ctx: Context, val stream: StreamStore) {
         if (it.isEmpty()) { thumbs.clear(); return }
         exec.execute {
             File(root, s.key).mkdirs()
+            // what is already on disk shows first, newest first (the top of the feed fills at once)
+            for (j in it.indices.reversed().take(120)) {
+                if (generation != gen) return@execute
+                val f = file(j, it, ps, s)
+                if (!f.exists()) continue
+                val t = StreamStore.decode(f, 400)?.let { b -> StreamStore.scaled(b, 200) } ?: continue
+                main.post { if (generation == gen) thumbs[j] = t }
+            }
             val mid = HashMap<Int, Bitmap>(); val small = HashMap<Int, Bitmap>()
             for (j in it.indices) {
                 if (generation != gen) return@execute

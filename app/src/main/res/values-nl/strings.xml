@@ -72,4 +72,7 @@
     <string-array name="notes_0_3">
         <item>Scheidingsrijen: een hele rij donkere grindtextuur tussen de cycli, zoals in Xavs feedvideo</item>
     </string-array>
+    <string-array name="notes_0_4">
+        <item>Ziet er goed uit op elk scherm: telefoon en tablet, staand en liggend (feed en instellingen naast elkaar als er ruimte is), ook het bijsnijscherm; de bovenkant van de feed staat er meteen</item>
+    </string-array>
 </resources>

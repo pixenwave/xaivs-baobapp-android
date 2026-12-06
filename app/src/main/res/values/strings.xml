@@ -73,4 +73,7 @@
     <string-array name="notes_0_3">
         <item>Divider rows: a full row of dark gravel texture between cycles, as in Xav\'s feed video</item>
     </string-array>
+    <string-array name="notes_0_4">
+        <item>Looks right on every screen: phone and tablet, portrait and landscape (feed and controls side by side when there is room), also the crop screen; the top of the feed appears at once</item>
+    </string-array>
 </resources>

@@ -145,28 +145,36 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding()) {
+    // sizes come from the real window (rotation, split screen, foldables), not from the configuration
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val wide = maxWidth > maxHeight || maxWidth >= 840.dp
+    val sideWidth = if (maxWidth >= 1000.dp) 380.dp else 320.dp
+    val compact = maxWidth < 380.dp
+    Column(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().displayCutoutPadding()) {
         // top bar: title, version, Telegram + clean image / whole screen
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.app_name), fontWeight = FontWeight.Black, fontSize = 17.sp, color = Color.White)
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.app_name), fontWeight = FontWeight.Black, fontSize = if (compact) 14.sp else 17.sp, color = Color.White,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Spacer(Modifier.width(8.dp))
+                Text("v${VersionInfo.current(ctx)}", fontSize = 12.sp, color = Dim, maxLines = 1,
+                    modifier = Modifier.border(1.dp, Dim, RoundedCornerShape(50)).clickable { showInfo = true }.padding(horizontal = 8.dp, vertical = 2.dp))
+            }
             Spacer(Modifier.width(8.dp))
-            Text("v${VersionInfo.current(ctx)}", fontSize = 12.sp, color = Dim,
-                modifier = Modifier.border(1.dp, Dim, RoundedCornerShape(50)).clickable { showInfo = true }.padding(horizontal = 8.dp, vertical = 2.dp))
-            Spacer(Modifier.weight(1f))
             Image(painterResource(R.drawable.ic_telegram_send), stringResource(R.string.send_telegram),
                 Modifier.size(36.dp).clickable { telegram() })
             Spacer(Modifier.width(6.dp))
             Row(Modifier.background(Panel, RoundedCornerShape(50)).padding(2.dp)) {
                 listOf(false to R.string.mode_image, true to R.string.mode_screen).forEach { (v, label) ->
-                    Text(stringResource(label), fontSize = 12.sp, color = if (sendScreen == v) Color.Black else Color.White,
+                    Text(stringResource(label), fontSize = if (compact) 11.sp else 12.sp, maxLines = 1, color = if (sendScreen == v) Color.Black else Color.White,
                         modifier = Modifier.background(if (sendScreen == v) Accent else Color.Transparent, RoundedCornerShape(50))
                             .clickable { sendScreen = v; prefs.edit().putBoolean("sendScreen", v).apply() }
-                            .padding(horizontal = 10.dp, vertical = 5.dp))
+                            .padding(horizontal = if (compact) 7.dp else 10.dp, vertical = 5.dp))
                 }
             }
         }
 
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        val stageContent: @Composable () -> Unit = {
           if (feedMode && store.count > 0) {
             // the feed itself, newest top-left (the newest 120 posts; Save feed screenshot gives the top of it)
             val c = fs.cols
@@ -217,7 +225,8 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
                 }
             }
           }
-            // sliders
+        }
+        val controls: @Composable () -> Unit = {
             Column(Modifier.padding(16.dp)) {
                 Row(Modifier.background(Panel, RoundedCornerShape(50)).padding(2.dp)) {
                     listOf(true to R.string.view_feed, false to R.string.view_frames).forEach { (v, label) ->
@@ -285,17 +294,36 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
               }
             }
         }
+        val addButton: @Composable () -> Unit = {
         Button(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black),
             modifier = Modifier.fillMaxWidth().padding(12.dp).height(52.dp)) {
             Text("+  " + stringResource(R.string.add_image), fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
+        }
+        // phones in portrait: one scrolling column. Landscape, tablets and foldables: feed left, controls right.
+        if (wide) {
+            Row(Modifier.weight(1f).fillMaxWidth()) {
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 8.dp)) { stageContent() }
+                Column(Modifier.width(sideWidth).fillMaxHeight().background(Panel)) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { controls() }
+                    addButton()
+                }
+            }
+        } else {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                stageContent()
+                controls()
+            }
+            addButton()
+        }
     }
 
+    }
     // a feed post, big; tap to close, the Telegram button sends it
     if (feedMode && feed.selected != null) {
         Box(Modifier.fillMaxSize().background(Color(0xEE000000)).clickable { feed.select(null) }, contentAlignment = Alignment.Center) {
-            feed.shown?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp), contentScale = ContentScale.Fit) }
+            feed.shown?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 96.dp), contentScale = ContentScale.Fit) }
                 ?: CircularProgressIndicator(color = Accent)
             Row(Modifier.align(Alignment.BottomCenter).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Image(painterResource(R.drawable.ic_telegram_send), stringResource(R.string.send_telegram), Modifier.size(48.dp).clickable { telegram() })
@@ -350,13 +378,8 @@ fun CropScreen(img: Bitmap, waiting: Int, onSend: (Bitmap) -> Unit, onSkip: () -
         val k = min(box.width / iw, box.height / ih); val w = iw * k; val h = ih * k
         return Rect(Offset((box.width - w) / 2, (box.height - h) / 2), Size(w, h))
     }
-    Column(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().padding(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.crop_title), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Spacer(Modifier.weight(1f))
-            if (waiting > 0) Text(stringResource(R.string.more_waiting, waiting), color = Dim, fontSize = 12.sp)
-        }
-        Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp).onSizeChanged { box = it }) {
+    val cropArea: @Composable (Modifier) -> Unit = { m ->
+        Box(m.onSizeChanged { box = it }) {
             Image(img.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
             var mode by remember { mutableIntStateOf(0) }
             var start by remember { mutableStateOf(Rect.Zero) }
@@ -394,24 +417,61 @@ fun CropScreen(img: Bitmap, waiting: Int, onSend: (Bitmap) -> Unit, onSkip: () -
                 listOf(r.topLeft, r.topRight, r.bottomLeft, r.bottomRight).forEach { drawRect(Accent, it - Offset(14f, 14f), Size(28f, 28f)) }
             }
         }
-        Text(stringResource(R.string.crop_hint), color = Dim, fontSize = 11.sp)
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onSkip) { Text(stringResource(R.string.skip)) }
-            OutlinedButton(onClick = { crop = null }, enabled = crop != null) { Text(stringResource(R.string.whole_image)) }
-            Spacer(Modifier.weight(1f))
-            Button(onClick = {
-                val c = crop
-                val out = if (c == null) img else {
-                    val x = (c.left * iw).toInt().coerceIn(0, img.width - 1); val y = (c.top * ih).toInt().coerceIn(0, img.height - 1)
-                    val w = (c.width * iw).toInt().coerceIn(1, img.width - x); val h = (c.height * ih).toInt().coerceIn(1, img.height - y)
-                    Bitmap.createBitmap(img, x, y, w, h)
+    }
+    val title: @Composable () -> Unit = {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.crop_title), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            if (waiting > 0) Text(stringResource(R.string.more_waiting, waiting), color = Dim, fontSize = 12.sp)
+        }
+    }
+    val controls: @Composable ColumnScope.(Boolean) -> Unit = { stacked ->
+            Text(stringResource(R.string.crop_hint), color = Dim, fontSize = 11.sp)
+            Spacer(Modifier.height(8.dp))
+            val sendButton: @Composable (Modifier) -> Unit = { m ->
+                Button(modifier = m, onClick = {
+                    val c = crop
+                    val out = if (c == null) img else {
+                        val x = (c.left * iw).toInt().coerceIn(0, img.width - 1); val y = (c.top * ih).toInt().coerceIn(0, img.height - 1)
+                        val w = (c.width * iw).toInt().coerceIn(1, img.width - x); val h = (c.height * ih).toInt().coerceIn(1, img.height - y)
+                        Bitmap.createBitmap(img, x, y, w, h)
+                    }
+                    onSend(out)
+                }, colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black)) {
+                    Text(stringResource(R.string.send_to_stream), fontWeight = FontWeight.Bold)
                 }
-                onSend(out)
-            }, colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.Black)) {
-                Text(stringResource(R.string.send_to_stream), fontWeight = FontWeight.Bold)
+            }
+            if (stacked) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onSkip, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.skip), maxLines = 1) }
+                    OutlinedButton(onClick = { crop = null }, enabled = crop != null, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.whole_image), maxLines = 1) }
+                }
+                Spacer(Modifier.height(6.dp))
+                sendButton(Modifier.fillMaxWidth().height(50.dp))
+            } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onSkip) { Text(stringResource(R.string.skip)) }
+                OutlinedButton(onClick = { crop = null }, enabled = crop != null) { Text(stringResource(R.string.whole_image)) }
+                Spacer(Modifier.weight(1f))
+                sendButton(Modifier)
+            }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val land = maxWidth > maxHeight
+    val narrow = maxWidth < 480.dp
+    if (land) {
+        Row(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().displayCutoutPadding().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            cropArea(Modifier.weight(1f).fillMaxHeight())
+            Column(Modifier.width(280.dp).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                title()
+                controls(true)
             }
         }
+    } else {
+        Column(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().padding(12.dp)) {
+            title()
+            cropArea(Modifier.weight(1f).fillMaxWidth().padding(vertical = 10.dp))
+            controls(narrow)
+        }
+    }
     }
 }
 
