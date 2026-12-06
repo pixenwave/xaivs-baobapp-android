@@ -68,10 +68,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val store = StreamStore(applicationContext)
+        val feed = FeedStore(applicationContext, store)
         handleShare(intent)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Color.Black, surface = Panel)) {
-                Surface(color = Color.Black) { App(this, store, incoming) }
+                Surface(color = Color.Black) { App(this, store, feed, incoming) }
             }
         }
     }
@@ -99,12 +100,13 @@ fun loadBitmap(ctx: Context, uri: Uri): Bitmap? = runCatching {
 }.getOrNull()
 
 @Composable
-fun App(activity: MainActivity, store: StreamStore, incoming: MutableList<Uri>) {
+fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: MutableList<Uri>) {
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences("baobapp", Context.MODE_PRIVATE) }
     var sendScreen by remember { mutableStateOf(prefs.getBoolean("sendScreen", false)) }
     var caption by remember { mutableStateOf(prefs.getBoolean("caption", true)) }
     var showInfo by remember { mutableStateOf(false) }
+    var feedMode by remember { mutableStateOf(prefs.getString("viewMode", "feed") == "feed") }
     var confirmClear by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<Bitmap?>(null) }
@@ -127,15 +129,18 @@ fun App(activity: MainActivity, store: StreamStore, incoming: MutableList<Uri>) 
     }
 
     val s = store.settings
-    fun settingsText() = listOf("Chaos ${(s.chaos * 100).toInt()}% · Older = smaller ${(s.falloff * 100).toInt()}% · Gap ${(s.gap * 100).toInt()}% · Depth ${s.depth}",
+    val fs = feed.settings
+    fun settingsText() = if (feedMode) listOf("${fs.cols} columns · Screenshots ${(fs.shots * 100).toInt()}% · Zoom out ${(fs.zoom * 100).toInt()}% · Gap ${(fs.gap * 100).toInt()}%",
+        "${store.count} images · ${feed.count} posts in the feed") else listOf("Chaos ${(s.chaos * 100).toInt()}% · Older = smaller ${(s.falloff * 100).toInt()}% · Gap ${(s.gap * 100).toInt()}% · Depth ${s.depth}",
         "Frame ${(store.shownIndex ?: 0) + 1} of ${store.count}")
     fun telegram() {
         val cap = if (caption) Share.caption(ctx, settingsText()) else null
         if (sendScreen) {
             Share.captureScreen(activity) { b -> if (b != null) Share.toTelegram(ctx, b, cap) else toast(R.string.saving_failed) }
         } else {
-            val k = store.shownIndex ?: run { toast(R.string.nothing_yet); return }
-            val b = store.frameBitmap(k) ?: return
+            val b = if (feedMode) (feed.selected?.let { feed.bitmap(it) } ?: feed.sheet())
+                else store.shownIndex?.let { store.frameBitmap(it) }
+            if (b == null) { toast(R.string.nothing_yet); return }
             Share.toTelegram(ctx, b, cap)
         }
     }
@@ -162,6 +167,30 @@ fun App(activity: MainActivity, store: StreamStore, incoming: MutableList<Uri>) 
         }
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+          if (feedMode && store.count > 0) {
+            // the feed itself, newest top-left (the newest 120 posts; Save feed screenshot gives the top of it)
+            val c = fs.cols
+            val shownN = minOf(feed.count, 120)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val gapDp = maxOf(1.dp, maxWidth * fs.line.toFloat())
+                Column(verticalArrangement = Arrangement.spacedBy(gapDp)) {
+                    for (row in 0 until (shownN + c - 1) / c) Row(horizontalArrangement = Arrangement.spacedBy(gapDp)) {
+                        for (col in 0 until c) {
+                            val p = row * c + col
+                            val j = feed.count - 1 - p
+                            Box(Modifier.weight(1f).aspectRatio(1f).background(Panel)
+                                .border(2.dp, if (p < shownN && feed.selected == j) Accent else Color.Transparent)
+                                .clickable(enabled = p < shownN) { feed.select(j) }) {
+                                val t = if (p < shownN) feed.thumbs[j] else null
+                                if (t != null) Image(t.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            }
+                        }
+                    }
+                }
+            }
+            if (feed.ready < feed.count)
+                Text(stringResource(R.string.building, feed.ready, feed.count), color = Dim, fontSize = 11.sp, modifier = Modifier.padding(8.dp))
+          } else {
             // the frame
             Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp), contentAlignment = Alignment.Center) {
                 val img = store.shown
@@ -187,8 +216,43 @@ fun App(activity: MainActivity, store: StreamStore, incoming: MutableList<Uri>) 
                     }
                 }
             }
+          }
             // sliders
             Column(Modifier.padding(16.dp)) {
+                Row(Modifier.background(Panel, RoundedCornerShape(50)).padding(2.dp)) {
+                    listOf(true to R.string.view_feed, false to R.string.view_frames).forEach { (v, label) ->
+                        Text(stringResource(label), fontSize = 13.sp, color = if (feedMode == v) Color.Black else Color.White,
+                            modifier = Modifier.background(if (feedMode == v) Accent else Color.Transparent, RoundedCornerShape(50))
+                                .clickable { feedMode = v; prefs.edit().putString("viewMode", if (v) "feed" else "frames").apply() }
+                                .padding(horizontal = 14.dp, vertical = 6.dp))
+                    }
+                }
+                Text(stringResource(R.string.view_help), color = Dim, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
+              if (feedMode) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.columns), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Spacer(Modifier.weight(1f))
+                    listOf(3, 4).forEach { n ->
+                        TextButton(onClick = { feed.update(fs.copy(cols = n)) }) { Text("$n", fontSize = 18.sp, color = if (fs.cols == n) Accent else Dim) }
+                    }
+                }
+                Slide(stringResource(R.string.screenshots), stringResource(R.string.screenshots_help), fs.shots) { feed.update(fs.copy(shots = it)) }
+                Slide(stringResource(R.string.zoom_out), stringResource(R.string.zoom_help), fs.zoom) { feed.update(fs.copy(zoom = it)) }
+                Slide(stringResource(R.string.gap), stringResource(R.string.gap_help), fs.gap) { feed.update(fs.copy(gap = it)) }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip(stringResource(R.string.reshuffle), store.count > 1) { store.reshuffle() }
+                    Chip(stringResource(R.string.undo), store.count > 0) { store.undoLast() }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip(stringResource(R.string.save_feed), store.count > 0) {
+                        feed.sheet()?.let { toast(if (Share.toGallery(ctx, it, "Feed ${System.currentTimeMillis()}.png")) R.string.saved else R.string.saving_failed) }
+                    }
+                    Chip(stringResource(R.string.empty_stream), store.count > 0) { confirmClear = true }
+                }
+                Text(stringResource(R.string.posts_count, feed.count), color = Dim, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
+              } else {
                 Slide(stringResource(R.string.chaos), stringResource(R.string.chaos_help), s.chaos) { store.update(s.copy(chaos = it)) }
                 Slide(stringResource(R.string.older_smaller), stringResource(R.string.older_help), s.falloff) { store.update(s.copy(falloff = it)) }
                 Slide(stringResource(R.string.gap), stringResource(R.string.gap_help), s.gap) { store.update(s.copy(gap = it)) }
@@ -217,6 +281,7 @@ fun App(activity: MainActivity, store: StreamStore, incoming: MutableList<Uri>) 
                     Chip(stringResource(R.string.empty_stream), store.count > 0) { confirmClear = true }
                 }
                 Text(stringResource(R.string.posts_count, store.count), color = Dim, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
+              }
             }
         }
         Button(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -226,6 +291,21 @@ fun App(activity: MainActivity, store: StreamStore, incoming: MutableList<Uri>) 
         }
     }
 
+    // a feed post, big; tap to close, the Telegram button sends it
+    if (feedMode && feed.selected != null) {
+        Box(Modifier.fillMaxSize().background(Color(0xEE000000)).clickable { feed.select(null) }, contentAlignment = Alignment.Center) {
+            feed.shown?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp), contentScale = ContentScale.Fit) }
+                ?: CircularProgressIndicator(color = Accent)
+            Row(Modifier.align(Alignment.BottomCenter).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Image(painterResource(R.drawable.ic_telegram_send), stringResource(R.string.send_telegram), Modifier.size(48.dp).clickable { telegram() })
+                OutlinedButton(onClick = {
+                    val j = feed.selected ?: return@OutlinedButton
+                    feed.bitmap(j)?.let { toast(if (Share.toGallery(ctx, it, "Post ${j + 1} ${System.currentTimeMillis()}.png")) R.string.saved else R.string.saving_failed) }
+                }) { Text(stringResource(R.string.save_post)) }
+            }
+        }
+        BackHandler { feed.select(null) }
+    }
     pending?.let { img ->
         CropScreen(img, waiting = incoming.size,
             onSend = { crop -> store.post(crop); pending = null; toast(R.string.sent_to_stream) },

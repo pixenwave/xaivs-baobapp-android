@@ -52,4 +52,20 @@
         <item>Play the stream, reshuffle, undo, save a frame or a contact sheet of the newest 24 to Pictures</item>
         <item>English, French and Dutch, switchable in this window</item>
     </string-array>
+    <string name="view_feed">Feed</string>
+    <string name="view_frames">Frames</string>
+    <string name="view_help">Feed: Xav\'s method, a grid that screenshots itself. Frames: one nested frame per image.</string>
+    <string name="columns">Columns</string>
+    <string name="screenshots">Screenshots</string>
+    <string name="screenshots_help">How many screenshots of the feed follow each image</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="zoom_help">Chance a screenshot is the whole feed zoomed out (the dense mosaics)</string>
+    <string name="save_feed">Save feed screenshot</string>
+    <string name="save_post">Save post</string>
+    <string-array name="notes_0_2">
+        <item>Feed view (new default), Xav\'s actual method from his sheets: your images in a 3 or 4 column grid, newest top-left, and after each image the app screenshots blocks of its own feed and posts them back in</item>
+        <item>Sliders for screenshots per image, zoom out (dense mosaics of the whole feed) and gap</item>
+        <item>Tap a post to see it big, send it to Telegram or save it; or save a screenshot of the top of the feed</item>
+        <item>The nested frames are still there under Frames</item>
+    </string-array>
 </resources>

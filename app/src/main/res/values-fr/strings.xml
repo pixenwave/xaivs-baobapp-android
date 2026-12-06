@@ -51,4 +51,20 @@
         <item>Lire le flux, remélanger, annuler, enregistrer une image ou une planche des 24 plus récentes dans Images</item>
         <item>Anglais, français et néerlandais, à changer dans cette fenêtre</item>
     </string-array>
+    <string name="view_feed">Flux</string>
+    <string name="view_frames">Images</string>
+    <string name="view_help">Flux : la méthode de Xav, une grille qui se capture elle-même. Images : une image imbriquée par photo.</string>
+    <string name="columns">Colonnes</string>
+    <string name="screenshots">Captures</string>
+    <string name="screenshots_help">Combien de captures du flux suivent chaque image</string>
+    <string name="zoom_out">Dézoomer</string>
+    <string name="zoom_help">Probabilité qu\'une capture montre tout le flux dézoomé (les mosaïques denses)</string>
+    <string name="save_feed">Enregistrer une capture du flux</string>
+    <string name="save_post">Enregistrer</string>
+    <string-array name="notes_0_2">
+        <item>Vue Flux (nouvelle par défaut), la vraie méthode de Xav d\'après ses planches : vos images dans une grille de 3 ou 4 colonnes, la plus récente en haut à gauche, et après chaque image l\'app capture des blocs de son propre flux et les republie</item>
+        <item>Curseurs pour les captures par image, le dézoom (mosaïques denses de tout le flux) et l\'espacement</item>
+        <item>Touchez une publication pour l\'agrandir, l\'envoyer sur Telegram ou l\'enregistrer ; ou enregistrez une capture du haut du flux</item>
+        <item>Les images imbriquées sont toujours sous Images</item>
+    </string-array>
 </resources>

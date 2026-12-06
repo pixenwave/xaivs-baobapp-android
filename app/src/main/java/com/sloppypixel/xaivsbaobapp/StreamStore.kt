@@ -21,8 +21,10 @@ data class Post(val id: String, val seed: Long, val added: Long)
 
 /** The stream on disk (filesDir/stream) + background rendering of every frame. */
 class StreamStore(ctx: Context) {
-    private val dir = File(ctx.filesDir, "stream")
-    private val postsDir = File(dir, "posts")
+    val dir = File(ctx.filesDir, "stream")
+    val postsDir = File(dir, "posts")
+    /** Called after every change to the posts (the feed rebuilds). */
+    var onPostsChanged: (() -> Unit)? = null
     private val framesRoot = File(dir, "frames")
     private val prefs = ctx.getSharedPreferences("baobapp", Context.MODE_PRIVATE)
     private val exec = Executors.newSingleThreadExecutor()
@@ -68,6 +70,7 @@ class StreamStore(ctx: Context) {
         val a = JSONArray()
         posts.forEach { a.put(JSONObject().put("id", it.id).put("seed", it.seed).put("added", it.added)) }
         File(dir, "stream.json").writeText(JSONObject().put("posts", a).toString(2))
+        onPostsChanged?.invoke()
     }
 
     fun post(img: Bitmap) {

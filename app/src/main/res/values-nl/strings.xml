@@ -51,4 +51,20 @@
         <item>Stroom afspelen, opnieuw schudden, ongedaan maken, een frame of overzicht van de nieuwste 24 in Afbeeldingen bewaren</item>
         <item>Engels, Frans en Nederlands, te wisselen in dit venster</item>
     </string-array>
+    <string name="view_feed">Feed</string>
+    <string name="view_frames">Frames</string>
+    <string name="view_help">Feed: Xavs methode, een raster dat zichzelf screenshot. Frames: één genest frame per beeld.</string>
+    <string name="columns">Kolommen</string>
+    <string name="screenshots">Screenshots</string>
+    <string name="screenshots_help">Hoeveel screenshots van de feed na elk beeld komen</string>
+    <string name="zoom_out">Uitzoomen</string>
+    <string name="zoom_help">Kans dat een screenshot de hele feed uitgezoomd is (de dichte mozaïeken)</string>
+    <string name="save_feed">Feed-screenshot bewaren</string>
+    <string name="save_post">Bewaren</string>
+    <string-array name="notes_0_2">
+        <item>Feed-weergave (nieuwe standaard), Xavs echte methode uit zijn sheets: je beelden in een raster van 3 of 4 kolommen, nieuwste linksboven, en na elk beeld screenshot de app blokken van zijn eigen feed en post die terug</item>
+        <item>Schuiven voor screenshots per beeld, uitzoomen (dichte mozaïeken van de hele feed) en tussenruimte</item>
+        <item>Tik op een post om hem groot te zien, naar Telegram te sturen of te bewaren; of bewaar een screenshot van de bovenkant van de feed</item>
+        <item>De geneste frames zitten nog onder Frames</item>
+    </string-array>
 </resources>
