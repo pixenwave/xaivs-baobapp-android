@@ -79,4 +79,7 @@
     <string-array name="notes_0_5">
         <item>Alle knoppen blijven altijd zichtbaar en leesbaar, nooit platgedrukt of verborgen: ze lopen door in een vaste balk onder de feed; op kleine schermen in landschap staan de schuifjes in een venster Instellingen</item>
     </string-array>
+    <string-array name="notes_0_6">
+        <item>Automatisch schalen: de hele interface groeit of krimpt mee met het scherm, kleiner op een kleine telefoon, groter op een tablet</item>
+    </string-array>
 </resources>

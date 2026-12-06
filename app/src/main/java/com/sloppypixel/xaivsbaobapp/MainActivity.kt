@@ -27,6 +27,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -73,7 +76,7 @@ class MainActivity : ComponentActivity() {
         handleShare(intent)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Color.Black, surface = Panel)) {
-                Surface(color = Color.Black) { App(this, store, feed, incoming) }
+                Surface(color = Color.Black) { AutoScale { App(this, store, feed, incoming) } }
             }
         }
     }
@@ -90,6 +93,18 @@ class MainActivity : ComponentActivity() {
     private fun stream(i: Intent): Uri? = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableExtra(Intent.EXTRA_STREAM)
     @Suppress("DEPRECATION")
     private fun streams(i: Intent): List<Uri> = (if (Build.VERSION.SDK_INT >= 33) i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableArrayListExtra(Intent.EXTRA_STREAM)) ?: emptyList()
+}
+
+/** Autoscaling: the whole interface grows or shrinks with the screen, measured against a normal phone
+ *  (shortest side 411dp). A small phone gets a slightly smaller interface, a tablet a bigger one. */
+@Composable
+fun AutoScale(content: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val short = minOf(maxWidth.value, maxHeight.value)
+        val s = (short / 411f).coerceIn(0.8f, 1.4f)
+        val d = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(d.density * s, d.fontScale)) { content() }
+    }
 }
 
 fun loadBitmap(ctx: Context, uri: Uri): Bitmap? = runCatching {

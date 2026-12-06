@@ -79,4 +79,7 @@
     <string-array name="notes_0_5">
         <item>Tous les boutons restent toujours visibles et lisibles, jamais écrasés ni cachés : ils passent à la ligne dans une barre fixe sous le flux ; sur les petits écrans en paysage, les curseurs passent dans une fenêtre Réglages</item>
     </string-array>
+    <string-array name="notes_0_6">
+        <item>Mise à l\'échelle automatique : toute l\'interface s\'agrandit ou rétrécit avec l\'écran, plus petite sur un petit téléphone, plus grande sur une tablette</item>
+    </string-array>
 </resources>
