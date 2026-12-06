@@ -55,13 +55,13 @@ class StreamStore(ctx: Context) {
     }
 
     private fun loadSettings() = BaobabSettings(
-        chaos = prefs.getFloat("chaos", 0.3f).toDouble(), falloff = prefs.getFloat("falloff", 0.6f).toDouble(),
+        chaos = prefs.getFloat("chaos", 0.3f).toDouble(), shuffle = prefs.getFloat("shuffle", 0.3f).toDouble(), falloff = prefs.getFloat("falloff", 0.6f).toDouble(),
         gap = prefs.getFloat("gap", 0.4f).toDouble(), depth = prefs.getInt("depth", 4))
 
     fun update(s: BaobabSettings) {
         if (s == settings) return
         settings = s
-        prefs.edit().putFloat("chaos", s.chaos.toFloat()).putFloat("falloff", s.falloff.toFloat())
+        prefs.edit().putFloat("chaos", s.chaos.toFloat()).putFloat("shuffle", s.shuffle.toFloat()).putFloat("falloff", s.falloff.toFloat())
             .putFloat("gap", s.gap.toFloat()).putInt("depth", s.depth).apply()
         rebuild()
     }

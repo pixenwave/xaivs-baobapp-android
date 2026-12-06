@@ -20,13 +20,14 @@ import kotlin.math.pow
  * Deterministic per post seed (SplitMix64), so a slider change re-renders the whole stream the same way.
  */
 data class BaobabSettings(
-    val chaos: Double = 0.3,
+    val chaos: Double = 0.3,      // shape: wild, uneven splits
+    val shuffle: Double = 0.3,    // order: how mixed up the history is
     val falloff: Double = 0.6,
     val gap: Double = 0.4,
     val depth: Int = 4,
     val size: Int = 1080,
 ) {
-    val key: String get() = String.format(java.util.Locale.US, "e2-c%.2f-f%.2f-g%.2f-d%d-s%d", chaos, falloff, gap, depth, size)
+    val key: String get() = String.format(java.util.Locale.US, "e3-c%.2f-m%.2f-f%.2f-g%.2f-d%d-s%d", chaos, shuffle, falloff, gap, depth, size)
     val gapPixels: Float get() = if (gap <= 0) 0f else max(1f, (gap * 0.016 * size).toFloat())
 }
 
@@ -62,6 +63,7 @@ object Baobab {
         val r = BaobabRng(seed)
         val chaos = s.chaos.coerceIn(0.0, 1.0)
         val fall = s.falloff.coerceIn(0.0, 1.0)
+        val mix = s.shuffle.coerceIn(0.0, 1.0)
 
         val queue = mutableListOf<BaobabItem>(BaobabItem.Post(n))
         var i = n - 1
@@ -70,10 +72,10 @@ object Baobab {
             queue.add(BaobabItem.Post(i))
             i--
         }
-        if (queue.size > 2) for (j in 1 until queue.size - 1) if (r.d() < chaos * 0.45) { val t = queue[j]; queue[j] = queue[j + 1]; queue[j + 1] = t }
+        if (queue.size > 2) for (j in 1 until queue.size - 1) if (r.d() < mix * 0.45) { val t = queue[j]; queue[j] = queue[j + 1]; queue[j + 1] = t }
 
         fun extra(): BaobabItem {
-            val bias = 1.0 + (1.0 - chaos) * 2.5
+            val bias = 1.0 + (1.0 - mix) * 2.5
             if (r.d() < 0.45) {
                 val k = min(n - 1, min(FRAME_WINDOW - 1, (r.d().pow(bias) * min(n, FRAME_WINDOW)).toInt()))
                 return BaobabItem.Frame(n - 1 - k)
@@ -96,7 +98,7 @@ object Baobab {
                 mutableListOf(doubleArrayOf(c.x, c.y, a, b), doubleArrayOf(c.x + a, c.y, w - a, b),
                     doubleArrayOf(c.x, c.y + b, a, h - b), doubleArrayOf(c.x + a, c.y + b, w - a, h - b))
             }
-            for (j in parts.size - 1 downTo 1) if (r.d() < chaos) {
+            for (j in parts.size - 1 downTo 1) if (r.d() < mix) {
                 val o = (r.d() * (j + 1)).toInt(); val t = parts[j]; parts[j] = parts[o]; parts[o] = t
             }
             return parts.map { p -> order += 1; Cell(p[0], p[1], p[2], p[3], c.depth + 1, order) }

@@ -91,4 +91,19 @@
         <item>Knijpen om te zoomen: in het bijsnijscherm zoomen en verschuiven twee vingers de foto, één vinger tekent het kader; grote feed-posts en frames zoomen ook (dubbeltik zet terug)</item>
     </string-array>
     <string name="screenshot">Screenshot</string>
+    <string name="style">Stijl</string>
+    <string name="style_xav">Xav</string>
+    <string name="style_calm">Rustig</string>
+    <string name="style_deep">Diep genest</string>
+    <string name="style_mosaic">Mozaïek</string>
+    <string name="style_wild">Wild</string>
+    <string name="style_dense">Dicht</string>
+    <string name="style_custom">Eigen</string>
+    <string name="shape">Ongelijke vakken</string>
+    <string name="shape_help">Nette vierkanten ↔ wilde, ongelijke sneden</string>
+    <string name="history_mix">Verleden mengen</string>
+    <string name="history_mix_help">Nieuwste eerst op volgorde ↔ oud en nieuw door elkaar</string>
+    <string-array name="notes_0_9">
+        <item>Stijlmenu boven de schuifjes: Xav, Rustig, Diep genest, Mozaïek (feed) en Xav, Rustig, Wild, Dicht (beelden); een schuifje verzetten maakt het Eigen. Chaos is nu twee duidelijke schuifjes: Ongelijke vakken en Verleden mengen. Op telefoons openen de schuifjes via de knop Instellingen, dus je hoeft niet meer langs de hele feed te scrollen</item>
+    </string-array>
 </resources>

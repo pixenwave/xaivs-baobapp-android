@@ -187,7 +187,7 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
     val s = store.settings
     val fs = feed.settings
     fun settingsText() = if (feedMode) listOf("${fs.cols} columns · Screenshots ${(fs.shots * 100).toInt()}% · Zoom out ${(fs.zoom * 100).toInt()}% · Gap ${(fs.gap * 100).toInt()}%",
-        "${store.count} images · ${feed.count} posts in the feed") else listOf("Chaos ${(s.chaos * 100).toInt()}% · Older = smaller ${(s.falloff * 100).toInt()}% · Gap ${(s.gap * 100).toInt()}% · Depth ${s.depth}",
+        "${store.count} images · ${feed.count} posts in the feed") else listOf("Splits ${(s.chaos * 100).toInt()}% · History mix ${(s.shuffle * 100).toInt()}% · Older = smaller ${(s.falloff * 100).toInt()}% · Gap ${(s.gap * 100).toInt()}% · Depth ${s.depth}",
         "Frame ${(store.shownIndex ?: 0) + 1} of ${store.count}")
     fun telegram() {
         val cap = if (caption) Share.caption(ctx, settingsText()) else null
@@ -303,13 +303,16 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
             Column(Modifier.padding(16.dp)) {
                 Text(stringResource(R.string.view_help), color = Dim, fontSize = 11.sp, modifier = Modifier.padding(bottom = 10.dp))
               if (feedMode) {
+                StylePicker(FeedPresets.map { (n, v) -> stringResource(n) to v }, FeedPresets.indexOfFirst { it.second.copy(cols = fs.cols, size = fs.size).key == fs.key }) { feed.update(it.copy(cols = fs.cols, size = fs.size)) }
                 Slide(stringResource(R.string.screenshots), stringResource(R.string.screenshots_help), fs.shots) { feed.update(fs.copy(shots = it)) }
                 Slide(stringResource(R.string.zoom_out), stringResource(R.string.zoom_help), fs.zoom) { feed.update(fs.copy(zoom = it)) }
                 Slide(stringResource(R.string.divider_rows), stringResource(R.string.divider_help), fs.divider) { feed.update(fs.copy(divider = it)) }
                 Slide(stringResource(R.string.gap), stringResource(R.string.gap_help), fs.gap) { feed.update(fs.copy(gap = it)) }
                 Text(stringResource(R.string.posts_count, feed.count), color = Dim, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
               } else {
-                Slide(stringResource(R.string.chaos), stringResource(R.string.chaos_help), s.chaos) { store.update(s.copy(chaos = it)) }
+                StylePicker(FramePresets.map { (n, v) -> stringResource(n) to v }, FramePresets.indexOfFirst { it.second.copy(size = s.size).key == s.key }) { store.update(it.copy(size = s.size)) }
+                Slide(stringResource(R.string.shape), stringResource(R.string.shape_help), s.chaos) { store.update(s.copy(chaos = it)) }
+                Slide(stringResource(R.string.history_mix), stringResource(R.string.history_mix_help), s.shuffle) { store.update(s.copy(shuffle = it)) }
                 Slide(stringResource(R.string.older_smaller), stringResource(R.string.older_help), s.falloff) { store.update(s.copy(falloff = it)) }
                 Slide(stringResource(R.string.gap), stringResource(R.string.gap_help), s.gap) { store.update(s.copy(gap = it)) }
                 Text(stringResource(R.string.posts_count, store.count), color = Dim, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
@@ -323,7 +326,8 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
                 feedMode = i == 0; prefs.edit().putString("viewMode", if (i == 0) "feed" else "frames").apply()
             }
             // a low landscape screen has no room for the sliders next to the buttons: they open in a window instead
-            if (wide && short) Act(stringResource(R.string.settings), true, small = short) { showSettings = true }
+            // the sliders sit next to the feed on a big landscape screen; everywhere else they open in a window from this button
+            if (!wide || short) Act(stringResource(R.string.settings), true, small = short) { showSettings = true }
             if (feedMode) {
                 Toggle(listOf("3" to (fs.cols == 3), "4" to (fs.cols == 4)), label = stringResource(R.string.columns), small = short) { i -> feed.update(fs.copy(cols = 3 + i)) }
                 Act(stringResource(R.string.reshuffle), store.count > 1, small = short) { store.reshuffle() }
@@ -368,7 +372,6 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
         } else {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 stageContent()
-                controls()
             }
             addButton()
         }
@@ -415,6 +418,40 @@ private fun Slide(title: String, help: String, v: Double, set: (Double) -> Unit)
         Slider(value = local, onValueChange = { local = it }, onValueChangeFinished = { set(local.toDouble()) },
             colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent))
         Text(help, color = Dim, fontSize = 11.sp)
+    }
+}
+
+/** Ready-made looks: one tap sets all the sliders; moving a slider afterwards makes it "Custom". */
+private val FeedPresets = listOf(
+    R.string.style_xav to FeedSettings(shots = 0.5, zoom = 0.2, divider = 0.3, gap = 0.4),
+    R.string.style_calm to FeedSettings(shots = 0.2, zoom = 0.0, divider = 0.0, gap = 0.4),
+    R.string.style_deep to FeedSettings(shots = 1.0, zoom = 0.1, divider = 0.2, gap = 0.3),
+    R.string.style_mosaic to FeedSettings(shots = 0.6, zoom = 0.8, divider = 0.3, gap = 0.2),
+)
+private val FramePresets = listOf(
+    R.string.style_xav to BaobabSettings(chaos = 0.3, shuffle = 0.3, falloff = 0.6, gap = 0.4, depth = 4),
+    R.string.style_calm to BaobabSettings(chaos = 0.0, shuffle = 0.1, falloff = 0.5, gap = 0.4, depth = 3),
+    R.string.style_wild to BaobabSettings(chaos = 0.9, shuffle = 0.8, falloff = 0.5, gap = 0.3, depth = 6),
+    R.string.style_dense to BaobabSettings(chaos = 0.4, shuffle = 0.4, falloff = 0.9, gap = 0.2, depth = 7),
+)
+
+/** "Style" dropdown on top of the sliders. */
+@Composable
+private fun <T> StylePicker(items: List<Pair<String, T>>, current: Int, pick: (T) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.style), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Spacer(Modifier.width(12.dp))
+        Box {
+            OutlinedButton(onClick = { open = true }) {
+                Text((if (current >= 0) items[current].first else stringResource(R.string.style_custom)) + "  ▾", maxLines = 1, softWrap = false)
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                items.forEachIndexed { i, (name, v) ->
+                    DropdownMenuItem(text = { Text(name, fontWeight = if (i == current) FontWeight.Bold else FontWeight.Normal) }, onClick = { open = false; pick(v) })
+                }
+            }
+        }
     }
 }
 

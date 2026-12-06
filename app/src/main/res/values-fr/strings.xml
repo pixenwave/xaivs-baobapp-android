@@ -91,4 +91,19 @@
         <item>Pincer pour zoomer : dans l\'écran de recadrage, deux doigts zooment et déplacent l\'image, un doigt trace le cadre ; les grandes images du flux zooment aussi (double appui pour revenir)</item>
     </string-array>
     <string name="screenshot">Capture d\'écran</string>
+    <string name="style">Style</string>
+    <string name="style_xav">Xav</string>
+    <string name="style_calm">Calme</string>
+    <string name="style_deep">Imbrication profonde</string>
+    <string name="style_mosaic">Mosaïque</string>
+    <string name="style_wild">Sauvage</string>
+    <string name="style_dense">Dense</string>
+    <string name="style_custom">Perso</string>
+    <string name="shape">Découpes irrégulières</string>
+    <string name="shape_help">Carrés nets ↔ découpes sauvages et inégales</string>
+    <string name="history_mix">Mélange du passé</string>
+    <string name="history_mix_help">Du plus récent au plus ancien ↔ ancien et récent mélangés</string>
+    <string-array name="notes_0_9">
+        <item>Menu Style au-dessus des curseurs : Xav, Calme, Imbrication profonde, Mosaïque (flux) et Xav, Calme, Sauvage, Dense (images) ; bouger un curseur donne Perso. Le chaos devient deux curseurs clairs : Découpes irrégulières et Mélange du passé. Sur téléphone, les curseurs s\'ouvrent avec le bouton Réglages, plus besoin de défiler tout le flux</item>
+    </string-array>
 </resources>

@@ -92,4 +92,19 @@
         <item>Pinch to zoom: in the crop screen two fingers zoom and move the picture, one finger still draws the crop; big feed posts and frames zoom too (double tap resets)</item>
     </string-array>
     <string name="screenshot">Screenshot</string>
+    <string name="style">Style</string>
+    <string name="style_xav">Xav</string>
+    <string name="style_calm">Calm</string>
+    <string name="style_deep">Deep nesting</string>
+    <string name="style_mosaic">Mosaic</string>
+    <string name="style_wild">Wild</string>
+    <string name="style_dense">Dense</string>
+    <string name="style_custom">Custom</string>
+    <string name="shape">Uneven splits</string>
+    <string name="shape_help">Neat squares ↔ wild, uneven cuts</string>
+    <string name="history_mix">History mix</string>
+    <string name="history_mix_help">Newest first in order ↔ old and new mixed up</string>
+    <string-array name="notes_0_9">
+        <item>Style menu on top of the sliders: Xav, Calm, Deep nesting, Mosaic (feed) and Xav, Calm, Wild, Dense (images); moving a slider makes it Custom. Chaos is now two clear sliders: Uneven splits and History mix. The sliders open from the Settings button on phones, so you never scroll past the whole feed</item>
+    </string-array>
 </resources>
