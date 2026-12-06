@@ -72,9 +72,10 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 
-private val Accent = Color(0xFFFAC740)
-private val Panel = Color(0xFF171717)
-private val Dim = Color(0xFF8C8C8C)
+// colours follow the chosen interface look (see Look.kt)
+private val Accent get() = Looks.current.accent
+private val Panel get() = Looks.current.panel
+private val Dim get() = Looks.current.dim
 
 class MainActivity : ComponentActivity() {
     private val incoming = mutableStateListOf<Uri>()
@@ -87,8 +88,10 @@ class MainActivity : ComponentActivity() {
         val store = StreamStore(applicationContext)
         val feed = FeedStore(applicationContext, store)
         handleShare(intent)
+        Looks.load(this)
+        Updates.check()
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Color.Black, surface = Panel)) {
+            MaterialTheme(colorScheme = darkColorScheme(primary = Looks.current.accent, background = Color.Black, surface = Looks.current.panel)) {
                 Surface(color = Color.Black) { AutoScale { App(this, store, feed, incoming) } }
             }
         }
@@ -229,6 +232,12 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
                 Spacer(Modifier.width(8.dp))
                 Text("v${VersionInfo.current(ctx)}", fontSize = 12.sp, color = Dim, maxLines = 1,
                     modifier = Modifier.border(1.dp, Dim, RoundedCornerShape(50)).clickable { showInfo = true }.padding(horizontal = 8.dp, vertical = 2.dp))
+                // a newer version on GitHub: one tap opens the download page
+                Updates.available(VersionInfo.current(ctx))?.let { v ->
+                    Spacer(Modifier.width(6.dp))
+                    Text("↑ v$v", fontSize = 12.sp, color = Color.Black, maxLines = 1, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.background(Accent, RoundedCornerShape(50)).clickable { openUrl(ctx, Updates.PAGE) }.padding(horizontal = 8.dp, vertical = 2.dp))
+                }
             }
             Spacer(Modifier.width(8.dp))
             Image(painterResource(R.drawable.ic_screenshot), stringResource(R.string.screenshot),
@@ -632,11 +641,52 @@ fun CropScreen(img: Bitmap, waiting: Int, onSend: (Bitmap) -> Unit, onSkip: () -
 fun InfoDialog(caption: Boolean, setCaption: (Boolean) -> Unit, onLanguage: (String) -> Unit, onClose: () -> Unit) {
     val ctx = LocalContext.current
     var open by remember { mutableStateOf<String?>(null) }
+    var panel by remember { mutableStateOf<String?>(null) }   // "lang" or "look"
+    val cur = VersionInfo.current(ctx)
     AlertDialog(onDismissRequest = onClose, confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
-        title = { Text("${stringResource(R.string.app_name)}  v${VersionInfo.current(ctx)}") },
+        title = {
+            // language and interface sit on top, next to the name
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${stringResource(R.string.app_name)}  v$cur", modifier = Modifier.weight(1f))
+                listOf("lang" to "🌐", "look" to "◐").forEach { (k, icon) ->
+                    Text(icon, fontSize = 18.sp, color = if (panel == k) Color.Black else Color.White,
+                        modifier = Modifier.padding(start = 6.dp).background(if (panel == k) Accent else Panel, RoundedCornerShape(50))
+                            .clickable { panel = if (panel == k) null else k }.padding(horizontal = 9.dp, vertical = 4.dp))
+                }
+            }
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (panel == "lang") {
+                    Text(stringResource(R.string.language), fontWeight = FontWeight.Bold)
+                    val lang = Lang.get(ctx)
+                    Lang.choices.forEach { (code, name) ->
+                        Row(Modifier.fillMaxWidth().clickable { if (code != lang) onLanguage(code) }, verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = code == lang, onClick = { if (code != lang) onLanguage(code) })
+                            Text(name ?: stringResource(R.string.system_language))
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
+                if (panel == "look") {
+                    Text(stringResource(R.string.interface_look), fontWeight = FontWeight.Bold)
+                    (Looks.all.map { it.id to it.name } + (Looks.ROULETTE to "🎲 " + stringResource(R.string.look_roulette))).forEach { (id, name) ->
+                        Row(Modifier.fillMaxWidth().clickable { Looks.pick(ctx, id) }, verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = Looks.choice == id, onClick = { Looks.pick(ctx, id) })
+                            Looks.all.firstOrNull { it.id == id }?.let { Box(Modifier.size(14.dp).background(it.accent, RoundedCornerShape(50))) ; Spacer(Modifier.width(8.dp)) }
+                            Text(name)
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
                 Text(stringResource(R.string.about), fontSize = 13.sp, color = Dim)
+                Spacer(Modifier.height(10.dp))
+                // update check against GitHub
+                val upd = Updates.available(cur)
+                Text(when { upd != null -> stringResource(R.string.update_available, upd); !Updates.checked -> stringResource(R.string.update_checking)
+                        Updates.latest == null -> stringResource(R.string.update_offline); else -> stringResource(R.string.update_none) },
+                    fontSize = 13.sp, color = if (upd != null) Accent else Dim, fontWeight = if (upd != null) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier.clickable { openUrl(ctx, Updates.PAGE) })
                 Spacer(Modifier.height(12.dp))
                 val newest = VersionInfo.notes.first()
                 Text(stringResource(R.string.new_in, newest.version), fontWeight = FontWeight.Bold)
@@ -647,15 +697,6 @@ fun InfoDialog(caption: Boolean, setCaption: (Boolean) -> Unit, onLanguage: (Str
                     Text("v${n.version} · ${n.date}", color = Accent, modifier = Modifier.clickable { open = if (open == n.version) null else n.version }.padding(vertical = 4.dp))
                     if (open == n.version) stringArrayResource(n.added).forEach { Text("• $it", fontSize = 12.sp, color = Dim) }
                 }
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.language), fontWeight = FontWeight.Bold)
-                val cur = Lang.get(ctx)
-                Lang.choices.forEach { (code, name) ->
-                    Row(Modifier.fillMaxWidth().clickable { if (code != cur) onLanguage(code) }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = code == cur, onClick = { if (code != cur) onLanguage(code) })
-                        Text(name ?: stringResource(R.string.system_language))
-                    }
-                }
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = caption, onCheckedChange = setCaption)
@@ -663,4 +704,8 @@ fun InfoDialog(caption: Boolean, setCaption: (Boolean) -> Unit, onLanguage: (Str
                 }
             }
         })
+}
+
+fun openUrl(ctx: Context, url: String) {
+    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }

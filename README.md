@@ -5,7 +5,7 @@ frames shrink into smaller tiles: a growing, fractal "feed history" grid, made a
 
 - Add images with the photo picker, or share them from any app (gallery, browser, Telegram) to XAIV's BAOBAPP.
 - Crop by dragging (drag inside to move, drag a corner to resize); no selection sends the whole image.
-- Sliders: **Chaos**, **Older = smaller**, **Gap**, **Depth**. The whole stream re-renders with the new settings.
+- Feed view (Xav's method: a grid that screenshots itself) and Frames view; a Style menu (Xav, Calm, Mosaic…) and sliders such as **Uneven splits** and **History mix**.
 - Telegram button with a toggle: only the clean frame, or the whole screen with the interface.
 - Play the stream, reshuffle, undo, save a frame or a contact sheet of the newest 24 to Pictures.
 - Version info with notes per version, and the language (English, Français, Nederlands) under the version badge.
@@ -19,3 +19,7 @@ Needs the Android SDK (compileSdk 37) and JDK 17+ (Android Studio's bundled JDK 
 ```bash
 ./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk (debug-signed, installs directly)
 ```
+
+## Download and updates
+
+Get the newest APK from [Releases](https://github.com/pixenwave/xaivs-baobapp-android/releases/latest). The app checks this page itself and shows a small "↑ v…" badge when a newer version is out. Mac builds are tagged `mac-v…`.

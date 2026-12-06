@@ -37,21 +37,13 @@
     <string name="saving_failed">Saving failed</string>
     <string name="nothing_yet">Nothing to send yet</string>
     <string name="not_an_image">That is not an image</string>
-    <string name="about">Pick an image, crop it and send it to the stream. Every post becomes a new frame in which earlier posts and earlier frames shrink into smaller tiles: a growing, fractal feed history grid.</string>
+    <string name="about">Pick an image, crop it, send it. The app grows Xav\'s fractal feed from your stream: a grid that screenshots itself, so every post nests the history deeper. Creative compost, remixable, instant sharing.</string>
     <string name="new_in">New in v%1$s</string>
     <string name="all_notes">All version notes (%1$d)</string>
     <string name="language">Language</string>
     <string name="system_language">Phone language</string>
     <string name="caption_toggle">\"Sent from…\" caption with version and settings</string>
     <string name="close">Close</string>
-    <string-array name="notes_0_1">
-        <item>Add images with the photo picker or by sharing them from any app (gallery, browser, Telegram)</item>
-        <item>Crop by dragging, then send to the stream; every post makes a new frame where older posts and frames nest into smaller tiles</item>
-        <item>Sliders for chaos, older = smaller, gap and depth; the whole stream re-renders</item>
-        <item>Telegram button with a toggle: only the clean image or the whole screen with interface</item>
-        <item>Play the stream, reshuffle, undo, save a frame or a contact sheet of the newest 24 to Pictures</item>
-        <item>English, French and Dutch, switchable in this window</item>
-    </string-array>
     <string name="view_feed">Feed</string>
     <string name="view_frames">Frames</string>
     <string name="view_help">Feed: Xav\'s method, a grid that screenshots itself. Frames: one nested frame per image.</string>
@@ -62,35 +54,9 @@
     <string name="zoom_help">Chance a screenshot is the whole feed zoomed out (the dense mosaics)</string>
     <string name="save_feed">Save</string>
     <string name="save_post">Save post</string>
-    <string-array name="notes_0_2">
-        <item>Feed view (new default), Xav\'s actual method from his sheets: your images in a 3 or 4 column grid, newest top-left, and after each image the app screenshots blocks of its own feed and posts them back in</item>
-        <item>Sliders for screenshots per image, zoom out (dense mosaics of the whole feed) and gap</item>
-        <item>Tap a post to see it big, send it to Telegram or save it; or save a screenshot of the top of the feed</item>
-        <item>The nested frames are still there under Frames</item>
-    </string-array>
     <string name="divider_rows">Divider rows</string>
     <string name="divider_help">Chance a new image starts with a full row of dark texture, like Xav\'s feed</string>
-    <string-array name="notes_0_3">
-        <item>Divider rows: a full row of dark gravel texture between cycles, as in Xav\'s feed video</item>
-    </string-array>
-    <string-array name="notes_0_4">
-        <item>Looks right on every screen: phone and tablet, portrait and landscape (feed and controls side by side when there is room), also the crop screen; the top of the feed appears at once</item>
-    </string-array>
     <string name="settings">Settings</string>
-    <string-array name="notes_0_5">
-        <item>All buttons always stay visible and readable, never squeezed or hidden: they wrap into a fixed bar under the feed; on small landscape screens the sliders move to a Settings window</item>
-    </string-array>
-    <string-array name="notes_0_6">
-        <item>Auto-rotating: the app turns with the phone in all four directions, also when rotation lock is on</item>
-        <item>Autoscaling: the whole interface grows or shrinks with the screen, smaller on a small phone, bigger on a tablet</item>
-    </string-array>
-    <string-array name="notes_0_7">
-        <item>Simpler: short button labels, so all buttons fit on fewer rows and the feed gets more room</item>
-    </string-array>
-    <string-array name="notes_0_8">
-        <item>Screenshot button next to the Telegram button: saves the clean image or the whole screen to the gallery, following the Image/Screen switch</item>
-        <item>Pinch to zoom: in the crop screen two fingers zoom and move the picture, one finger still draws the crop; big feed posts and frames zoom too (double tap resets)</item>
-    </string-array>
     <string name="screenshot">Screenshot</string>
     <string name="style">Style</string>
     <string name="style_xav">Xav</string>
@@ -104,8 +70,51 @@
     <string name="shape_help">Neat squares ↔ wild, uneven cuts</string>
     <string name="history_mix">History mix</string>
     <string name="history_mix_help">Newest first in order ↔ old and new mixed up</string>
+    <string name="interface_look">Interface</string>
+    <string name="look_roulette">Roulette (a different look every start)</string>
+    <string name="update_available">New version v%1$s on GitHub, tap to download</string>
+    <string name="update_checking">Checking GitHub for updates…</string>
+    <string name="update_offline">Could not reach GitHub to check for updates</string>
+    <string name="update_none">Up to date</string>
+    <string-array name="notes_1_0">
+        <item>Interface button next to the language globe at the top of the version window: six looks, or Roulette for a new look every start</item>
+        <item>Update check: when GitHub has a newer version, it shows next to the version badge</item>
+        <item>Quieter Telegram and camera buttons in the app\'s own style</item>
+        <item>Cleaner version notes</item>
+    </string-array>
     <string-array name="notes_0_9">
-        <item>Fewer dark divider rows by default (closer to Xav's sheets)</item>
-        <item>Style menu on top of the sliders: Xav, Calm, Deep nesting, Mosaic (feed) and Xav, Calm, Wild, Dense (images); moving a slider makes it Custom. Chaos is now two clear sliders: Uneven splits and History mix. The sliders open from the Settings button on phones, so you never scroll past the whole feed</item>
+        <item>Style menu with ready-made looks, such as Xav, Calm and Mosaic</item>
+        <item>Chaos is now two sliders: Uneven splits and History mix</item>
+        <item>Sliders open from the Settings button on phones</item>
+        <item>Fewer dark divider rows, closer to Xav\'s sheets</item>
+    </string-array>
+    <string-array name="notes_0_8">
+        <item>Pinch to zoom when cropping and on big pictures</item>
+        <item>Camera button: saves the clean image or the whole screen</item>
+    </string-array>
+    <string-array name="notes_0_7">
+        <item>Short button names, so the bar takes less room</item>
+    </string-array>
+    <string-array name="notes_0_6">
+        <item>The interface scales with the screen</item>
+        <item>The app turns with the phone, all four ways</item>
+    </string-array>
+    <string-array name="notes_0_5">
+        <item>Buttons are never squeezed or hidden, on any screen</item>
+    </string-array>
+    <string-array name="notes_0_4">
+        <item>Looks right on phones and tablets, upright and sideways</item>
+    </string-array>
+    <string-array name="notes_0_3">
+        <item>Divider rows: a row of dark gravel between cycles, as in Xav\'s feed</item>
+    </string-array>
+    <string-array name="notes_0_2">
+        <item>Feed view, Xav\'s own method: a grid that screenshots itself and posts the screenshots back in</item>
+    </string-array>
+    <string-array name="notes_0_1">
+        <item>Pick or share an image, crop it, send it to the stream</item>
+        <item>Every post becomes a new frame in which older posts shrink into smaller tiles</item>
+        <item>Send to Telegram: the clean image or the whole screen</item>
+        <item>English, French and Dutch</item>
     </string-array>
 </resources>

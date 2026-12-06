@@ -36,21 +36,13 @@
     <string name="saving_failed">Bewaren mislukt</string>
     <string name="nothing_yet">Nog niets om te sturen</string>
     <string name="not_an_image">Dat is geen beeld</string>
-    <string name="about">Kies een beeld, snijd het bij en stuur het naar de stroom. Elke post wordt een nieuw frame waarin eerdere posts en frames krimpen tot kleinere tegels: een groeiend, fractaal feed-geschiedenisraster.</string>
+    <string name="about">Kies een beeld, snij het bij, stuur het. De app laat Xavs fractale feed groeien uit je stroom: een raster dat zichzelf screenshot, zodat elke post de geschiedenis dieper nest. Creatieve compost, remixbaar, direct delen.</string>
     <string name="new_in">Nieuw in v%1$s</string>
     <string name="all_notes">Alle versienotities (%1$d)</string>
     <string name="language">Taal</string>
     <string name="system_language">Taal van de telefoon</string>
     <string name="caption_toggle">Bijschrift \"Sent from…\" met versie en instellingen</string>
     <string name="close">Sluiten</string>
-    <string-array name="notes_0_1">
-        <item>Beelden toevoegen met de fotokiezer of door ze vanuit elke app te delen (galerij, browser, Telegram)</item>
-        <item>Bijsnijden door te slepen, dan naar de stroom; elke post maakt een nieuw frame waarin oudere posts en frames in kleinere tegels nestelen</item>
-        <item>Schuifjes voor chaos, ouder = kleiner, tussenruimte en diepte; de hele stroom wordt opnieuw opgebouwd</item>
-        <item>Telegramknop met schakelaar: alleen het schone beeld of het hele scherm met interface</item>
-        <item>Stroom afspelen, opnieuw schudden, ongedaan maken, een frame of overzicht van de nieuwste 24 in Afbeeldingen bewaren</item>
-        <item>Engels, Frans en Nederlands, te wisselen in dit venster</item>
-    </string-array>
     <string name="view_feed">Feed</string>
     <string name="view_frames">Frames</string>
     <string name="view_help">Feed: Xavs methode, een raster dat zichzelf screenshot. Frames: één genest frame per beeld.</string>
@@ -61,35 +53,9 @@
     <string name="zoom_help">Kans dat een screenshot de hele feed uitgezoomd is (de dichte mozaïeken)</string>
     <string name="save_feed">Bewaren</string>
     <string name="save_post">Bewaren</string>
-    <string-array name="notes_0_2">
-        <item>Feed-weergave (nieuwe standaard), Xavs echte methode uit zijn sheets: je beelden in een raster van 3 of 4 kolommen, nieuwste linksboven, en na elk beeld screenshot de app blokken van zijn eigen feed en post die terug</item>
-        <item>Schuiven voor screenshots per beeld, uitzoomen (dichte mozaïeken van de hele feed) en tussenruimte</item>
-        <item>Tik op een post om hem groot te zien, naar Telegram te sturen of te bewaren; of bewaar een screenshot van de bovenkant van de feed</item>
-        <item>De geneste frames zitten nog onder Frames</item>
-    </string-array>
     <string name="divider_rows">Scheidingsrijen</string>
     <string name="divider_help">Kans dat een nieuw beeld begint met een hele rij donkere textuur, zoals in Xavs feed</string>
-    <string-array name="notes_0_3">
-        <item>Scheidingsrijen: een hele rij donkere grindtextuur tussen de cycli, zoals in Xavs feedvideo</item>
-    </string-array>
-    <string-array name="notes_0_4">
-        <item>Ziet er goed uit op elk scherm: telefoon en tablet, staand en liggend (feed en instellingen naast elkaar als er ruimte is), ook het bijsnijscherm; de bovenkant van de feed staat er meteen</item>
-    </string-array>
     <string name="settings">Instellingen</string>
-    <string-array name="notes_0_5">
-        <item>Alle knoppen blijven altijd zichtbaar en leesbaar, nooit platgedrukt of verborgen: ze lopen door in een vaste balk onder de feed; op kleine schermen in landschap staan de schuifjes in een venster Instellingen</item>
-    </string-array>
-    <string-array name="notes_0_6">
-        <item>Automatisch draaien: de app draait mee met de telefoon in alle vier richtingen, ook als draaivergrendeling aan staat</item>
-        <item>Automatisch schalen: de hele interface groeit of krimpt mee met het scherm, kleiner op een kleine telefoon, groter op een tablet</item>
-    </string-array>
-    <string-array name="notes_0_7">
-        <item>Eenvoudiger: korte knopnamen, zodat alle knoppen op minder regels passen en de feed meer ruimte krijgt</item>
-    </string-array>
-    <string-array name="notes_0_8">
-        <item>Screenshotknop naast de Telegram-knop: bewaart de schone afbeelding of het hele scherm in de galerij, volgens de schakelaar Beeld/Scherm</item>
-        <item>Knijpen om te zoomen: in het bijsnijscherm zoomen en verschuiven twee vingers de foto, één vinger tekent het kader; grote feed-posts en frames zoomen ook (dubbeltik zet terug)</item>
-    </string-array>
     <string name="screenshot">Screenshot</string>
     <string name="style">Stijl</string>
     <string name="style_xav">Xav</string>
@@ -103,8 +69,51 @@
     <string name="shape_help">Nette vierkanten ↔ wilde, ongelijke sneden</string>
     <string name="history_mix">Verleden mengen</string>
     <string name="history_mix_help">Nieuwste eerst op volgorde ↔ oud en nieuw door elkaar</string>
+    <string name="interface_look">Interface</string>
+    <string name="look_roulette">Roulette (elke start een andere look)</string>
+    <string name="update_available">Nieuwe versie v%1$s op GitHub, tik om te downloaden</string>
+    <string name="update_checking">GitHub wordt gecontroleerd op updates…</string>
+    <string name="update_offline">GitHub niet bereikbaar voor de updatecheck</string>
+    <string name="update_none">Helemaal bij</string>
+    <string-array name="notes_1_0">
+        <item>Interfaceknop naast de taalwereldbol bovenaan het versievenster: zes looks, of Roulette voor elke start een nieuwe look</item>
+        <item>Updatecheck: staat er op GitHub een nieuwere versie, dan zie je die naast het versielabel</item>
+        <item>Rustigere Telegram- en cameraknoppen in de eigen stijl van de app</item>
+        <item>Opgeschoonde versienotities</item>
+    </string-array>
     <string-array name="notes_0_9">
-        <item>Standaard minder donkere scheidingsrijen (dichter bij Xavs sheets)</item>
-        <item>Stijlmenu boven de schuifjes: Xav, Rustig, Diep genest, Mozaïek (feed) en Xav, Rustig, Wild, Dicht (beelden); een schuifje verzetten maakt het Eigen. Chaos is nu twee duidelijke schuifjes: Ongelijke vakken en Verleden mengen. Op telefoons openen de schuifjes via de knop Instellingen, dus je hoeft niet meer langs de hele feed te scrollen</item>
+        <item>Stijlmenu met kant-en-klare looks, zoals Xav, Rustig en Mozaïek</item>
+        <item>Chaos is nu twee schuifjes: Ongelijke vakken en Verleden mengen</item>
+        <item>Op telefoons openen de schuifjes via de knop Instellingen</item>
+        <item>Minder donkere scheidingsrijen, dichter bij Xavs sheets</item>
+    </string-array>
+    <string-array name="notes_0_8">
+        <item>Knijpen om te zoomen bij bijsnijden en op grote beelden</item>
+        <item>Cameraknop: bewaart de schone afbeelding of het hele scherm</item>
+    </string-array>
+    <string-array name="notes_0_7">
+        <item>Korte knopnamen, de balk neemt minder ruimte in</item>
+    </string-array>
+    <string-array name="notes_0_6">
+        <item>De interface schaalt mee met het scherm</item>
+        <item>De app draait mee met de telefoon, alle vier de kanten op</item>
+    </string-array>
+    <string-array name="notes_0_5">
+        <item>Knoppen worden nooit platgedrukt of verborgen, op geen enkel scherm</item>
+    </string-array>
+    <string-array name="notes_0_4">
+        <item>Ziet er goed uit op telefoon en tablet, staand en liggend</item>
+    </string-array>
+    <string-array name="notes_0_3">
+        <item>Scheidingsrijen: een rij donker grind tussen de cycli, zoals in Xavs feed</item>
+    </string-array>
+    <string-array name="notes_0_2">
+        <item>Feed-weergave, Xavs eigen methode: een raster dat zichzelf screenshot en die screenshots terug post</item>
+    </string-array>
+    <string-array name="notes_0_1">
+        <item>Kies of deel een beeld, snij het bij, stuur het naar de stroom</item>
+        <item>Elke post wordt een nieuw frame waarin oudere posts krimpen tot kleinere tegels</item>
+        <item>Naar Telegram sturen: de schone afbeelding of het hele scherm</item>
+        <item>Engels, Frans en Nederlands</item>
     </string-array>
 </resources>
