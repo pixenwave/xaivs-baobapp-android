@@ -201,6 +201,19 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
         }
     }
 
+    // screenshot to the gallery, the same choice as Telegram: clean image or the whole screen
+    fun screenshot() {
+        val name = "XAIV ${System.currentTimeMillis()}.png"
+        if (sendScreen) {
+            Share.captureScreen(activity) { b -> toast(if (b != null && Share.toGallery(ctx, b, name)) R.string.saved else R.string.saving_failed) }
+        } else {
+            val b = if (feedMode) (feed.selected?.let { feed.bitmap(it) } ?: feed.sheet())
+                else store.shownIndex?.let { store.frameBitmap(it) }
+            if (b == null) { toast(R.string.nothing_yet); return }
+            toast(if (Share.toGallery(ctx, b, name)) R.string.saved else R.string.saving_failed)
+        }
+    }
+
     // sizes come from the real window (rotation, split screen, foldables), not from the configuration
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val wide = maxWidth > maxHeight || maxWidth >= 840.dp
@@ -218,6 +231,9 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
                     modifier = Modifier.border(1.dp, Dim, RoundedCornerShape(50)).clickable { showInfo = true }.padding(horizontal = 8.dp, vertical = 2.dp))
             }
             Spacer(Modifier.width(8.dp))
+            Image(painterResource(R.drawable.ic_screenshot), stringResource(R.string.screenshot),
+                Modifier.size(36.dp).clickable { screenshot() })
+            Spacer(Modifier.width(6.dp))
             Image(painterResource(R.drawable.ic_telegram_send), stringResource(R.string.send_telegram),
                 Modifier.size(36.dp).clickable { telegram() })
             Spacer(Modifier.width(6.dp))
@@ -368,6 +384,7 @@ fun App(activity: MainActivity, store: StreamStore, feed: FeedStore, incoming: M
             feed.shown?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 96.dp).pinchZoom(feed.selected) { feed.select(null) }, contentScale = ContentScale.Fit) }
                 ?: CircularProgressIndicator(color = Accent)
             Row(Modifier.align(Alignment.BottomCenter).padding(24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Image(painterResource(R.drawable.ic_screenshot), stringResource(R.string.screenshot), Modifier.size(48.dp).clickable { screenshot() })
                 Image(painterResource(R.drawable.ic_telegram_send), stringResource(R.string.send_telegram), Modifier.size(48.dp).clickable { telegram() })
                 OutlinedButton(onClick = {
                     val j = feed.selected ?: return@OutlinedButton

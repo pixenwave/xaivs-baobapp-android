@@ -87,6 +87,8 @@
         <item>Eenvoudiger: korte knopnamen, zodat alle knoppen op minder regels passen en de feed meer ruimte krijgt</item>
     </string-array>
     <string-array name="notes_0_8">
+        <item>Screenshotknop naast de Telegram-knop: bewaart de schone afbeelding of het hele scherm in de galerij, volgens de schakelaar Beeld/Scherm</item>
         <item>Knijpen om te zoomen: in het bijsnijscherm zoomen en verschuiven twee vingers de foto, één vinger tekent het kader; grote feed-posts en frames zoomen ook (dubbeltik zet terug)</item>
     </string-array>
+    <string name="screenshot">Screenshot</string>
 </resources>
